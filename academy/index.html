@@ -410,11 +410,8 @@
 
   document.getElementById("login-link").addEventListener("click", (event) => {
     event.preventDefault();
-    showMessage(
-      "L'espace de connexion sera disponible dans la prochaine étape.",
-      "success"
-    );
-  });
+    window.location.href = "./login.html";
+});
 </script>
 
 </body>
