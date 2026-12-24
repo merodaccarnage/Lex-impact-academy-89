@@ -1,0 +1,421 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10243A">
+  <title>Créer un compte | LEX & IMPACT ACADEMY</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --navy: #10243A;
+      --navy2: #1C3851;
+      --gold: #C6A15B;
+      --cream: #F5F3ED;
+      --white: #FFFFFF;
+      --muted: #687786;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--cream);
+      color: var(--navy);
+      font-family: 'DM Sans', sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 25px 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(16,36,58,.08);
+    }
+
+    .brand {
+      text-decoration: none;
+      color: var(--navy);
+      line-height: 1.1;
+    }
+
+    .brand strong {
+      display: block;
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      letter-spacing: 1px;
+    }
+
+    .brand span {
+      color: var(--gold);
+      font-size: 10px;
+      letter-spacing: 4px;
+      font-weight: 700;
+    }
+
+    .header-link {
+      color: var(--navy);
+      font-size: 13px;
+      text-decoration: none;
+    }
+
+    main {
+      width: 100%;
+      max-width: 1100px;
+      margin: auto;
+      padding: 55px 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 70px;
+      align-items: center;
+    }
+
+    .intro { padding: 20px; }
+
+    .eyebrow {
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(35px, 5vw, 52px);
+      line-height: 1.15;
+      font-weight: 500;
+      margin: 20px 0;
+    }
+
+    .intro p {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.9;
+      max-width: 430px;
+    }
+
+    .gold-line {
+      width: 55px;
+      height: 3px;
+      background: var(--gold);
+      margin-top: 30px;
+    }
+
+    .form-card {
+      background: var(--white);
+      padding: 42px;
+      border: 1px solid rgba(16,36,58,.07);
+      box-shadow: 0 15px 50px rgba(16,36,58,.06);
+    }
+
+    .form-card h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 29px;
+      font-weight: 500;
+      margin: 0 0 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 28px;
+      line-height: 1.7;
+    }
+
+    .field { margin-bottom: 19px; }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 15px;
+      border: 1px solid #DCE1E5;
+      background: #fff;
+      border-radius: 3px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--navy);
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(198,161,91,.12);
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      background: var(--navy);
+      color: white;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background .2s;
+    }
+
+    button:hover { background: var(--navy2); }
+    button:disabled { opacity: .6; cursor: wait; }
+
+    .message {
+      display: none;
+      padding: 13px;
+      margin-top: 18px;
+      border-radius: 3px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .message.error {
+      display: block;
+      color: #8B2929;
+      background: #FCEEEE;
+    }
+
+    .message.success {
+      display: block;
+      color: #24613B;
+      background: #EDF7F0;
+    }
+
+    .login-note {
+      text-align: center;
+      margin-top: 25px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .login-note a {
+      color: var(--navy);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    footer {
+      text-align: center;
+      padding: 22px;
+      font-size: 11px;
+      color: var(--muted);
+      border-top: 1px solid rgba(16,36,58,.08);
+    }
+
+    @media(max-width: 760px) {
+      main {
+        grid-template-columns: 1fr;
+        gap: 30px;
+        padding: 35px 18px;
+      }
+      .intro { padding: 5px; }
+      .intro p { max-width: 100%; }
+      .form-card { padding: 28px 22px; }
+      header { padding: 20px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <a class="brand" href="./">
+    <strong>LEX & IMPACT</strong>
+    <span>ACADEMY</span>
+  </a>
+  <a class="header-link" href="../">
+    Espace institutionnel →
+  </a>
+</header>
+
+<main>
+  <section class="intro">
+    <div class="eyebrow">Former · Réfléchir · Transformer</div>
+    <h1>Le savoir ouvre la voie à l'impact.</h1>
+    <p>
+      Rejoignez LEX & IMPACT ACADEMY, un espace dédié
+      à la formation juridique, au raisonnement et au
+      développement des compétences.
+    </p>
+    <div class="gold-line"></div>
+  </section>
+
+  <section class="form-card">
+    <h2>Créer un compte</h2>
+    <p class="subtitle">
+      Remplissez les informations ci-dessous pour rejoindre notre Academy.
+    </p>
+
+    <form id="signup-form">
+      <div class="field">
+        <label for="full_name">Nom complet</label>
+        <input id="full_name" type="text"
+          placeholder="Votre nom et prénom"
+          autocomplete="name" required>
+      </div>
+
+      <div class="field">
+        <label for="email">Adresse e-mail</label>
+        <input id="email" type="email"
+          placeholder="vous@exemple.com"
+          autocomplete="email" required>
+      </div>
+
+      <div class="field">
+        <label for="password">Mot de passe</label>
+        <input id="password" type="password"
+          placeholder="8 caractères minimum"
+          autocomplete="new-password"
+          minlength="8" required>
+      </div>
+
+      <div class="field">
+        <label for="confirm-password">Confirmer le mot de passe</label>
+        <input id="confirm-password" type="password"
+          placeholder="Répétez votre mot de passe"
+          autocomplete="new-password"
+          minlength="8" required>
+      </div>
+
+      <button id="submit-button" type="submit">
+        CRÉER MON COMPTE
+      </button>
+
+      <div id="message" class="message" role="status"
+        aria-live="polite"></div>
+    </form>
+
+    <div class="login-note">
+      Vous avez déjà un compte ?
+      <a href="#" id="login-link">Se connecter</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  © 2026 LEX & IMPACT ACADEMY — Tous droits réservés.
+</footer>
+
+<script>
+  const SUPABASE_URL =
+    "https://bwgdotrwzcntiijvkvar.supabase.co";
+
+  // Remplacer par la clé publishable du projet Supabase.
+  const SUPABASE_PUBLISHABLE_KEY =
+    "sb_publishable_ye33Y2BlZSYJyHmMTPuscQ_RrikCcwi";
+
+  const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+
+  const form = document.getElementById("signup-form");
+  const button = document.getElementById("submit-button");
+  const message = document.getElementById("message");
+
+  function showMessage(text, type) {
+    message.textContent = text;
+    message.className = "message " + type;
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    message.className = "message";
+
+    const fullName =
+      document.getElementById("full_name").value.trim();
+
+    const email =
+      document.getElementById("email").value.trim();
+
+    const password =
+      document.getElementById("password").value;
+
+    const confirmPassword =
+      document.getElementById("confirm-password").value;
+
+    if (password !== confirmPassword) {
+      showMessage("Les deux mots de passe ne correspondent pas.", "error");
+      return;
+    }
+
+    if (password.length < 8) {
+      showMessage("Le mot de passe doit contenir au moins 8 caractères.", "error");
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "CRÉATION EN COURS...";
+
+    try {
+      const { data, error } = await client.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            full_name: fullName
+          },
+          emailRedirectTo:
+            "https://merodaccarnage.github.io/Lex-impact-academy-89/academy/"
+        }
+      });
+
+      if (error) throw error;
+
+      if (data.user && data.user.identities &&
+          data.user.identities.length === 0) {
+        showMessage(
+          "Cette adresse e-mail est peut-être déjà associée à un compte. Essayez de vous connecter.",
+          "error"
+        );
+      } else if (data.session) {
+        showMessage(
+          "Votre compte a été créé. Bienvenue dans LEX & IMPACT ACADEMY !",
+          "success"
+        );
+      } else {
+        showMessage(
+          "Votre inscription a été enregistrée. Consultez votre boîte e-mail pour confirmer votre adresse avant de vous connecter.",
+          "success"
+        );
+      }
+
+    } catch (error) {
+      showMessage(
+        error.message || "Une erreur est survenue. Veuillez réessayer.",
+        "error"
+      );
+    } finally {
+      button.disabled = false;
+      button.textContent = "CRÉER MON COMPTE";
+    }
+  });
+
+  document.getElementById("login-link").addEventListener("click", (event) => {
+    event.preventDefault();
+    showMessage(
+      "L'espace de connexion sera disponible dans la prochaine étape.",
+      "success"
+    );
+  });
+</script>
+
+</body>
+</html>
