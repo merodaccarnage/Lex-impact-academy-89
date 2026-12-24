@@ -344,9 +344,13 @@
         .single();
 
       if (profileError) {
-        await client.auth.signOut();
-        throw new Error("Impossible de vérifier votre profil. Contactez l'administration.");
-      }
+    console.error("Erreur de récupération du profil :", profileError);
+    showMessage(
+        "Erreur profil : " + profileError.message,
+        "error"
+    );
+    return;
+}
 
       if (profile.role !== "admin" && profile.role !== "student") {
         await client.auth.signOut();
