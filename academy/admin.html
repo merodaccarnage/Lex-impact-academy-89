@@ -1,0 +1,374 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administration | LEX & IMPACT ACADEMY</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --navy:#10243A;
+      --navy2:#1C3851;
+      --gold:#C6A15B;
+      --cream:#F5F3ED;
+      --white:#FFFFFF;
+      --muted:#687786;
+      --border:#E6E8EA;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0;
+      background:var(--cream);
+      color:var(--navy);
+      font-family:'DM Sans',sans-serif;
+    }
+    header {
+      background:var(--navy);
+      color:white;
+      padding:22px 6%;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:16px;
+    }
+    .brand {
+      font-family:'Playfair Display',serif;
+      font-size:22px;
+      font-weight:700;
+    }
+    .brand span { color:var(--gold); }
+    .header-right { text-align:right; font-size:13px; }
+    button {
+      cursor:pointer;
+      border:0;
+      border-radius:7px;
+      padding:11px 16px;
+      font-family:inherit;
+      font-weight:600;
+    }
+    .logout {
+      background:transparent;
+      border:1px solid #ffffff70;
+      color:white;
+      margin-top:8px;
+    }
+    main {
+      max-width:1180px;
+      margin:35px auto;
+      padding:0 20px 50px;
+    }
+    .eyebrow {
+      color:var(--gold);
+      text-transform:uppercase;
+      letter-spacing:2px;
+      font-size:11px;
+      font-weight:700;
+    }
+    h1,h2 { font-family:'Playfair Display',serif; }
+    h1 { font-size:32px; margin:8px 0; }
+    .intro { color:var(--muted); margin-bottom:28px; }
+    .stats {
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:16px;
+      margin:25px 0 32px;
+    }
+    .card,.panel {
+      background:white;
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:22px;
+    }
+    .stat-label { color:var(--muted); font-size:13px; }
+    .stat-number {
+      font-family:'Playfair Display',serif;
+      font-size:32px;
+      margin-top:9px;
+    }
+    .section-title { margin:0 0 16px; font-size:21px; }
+    .workspace {
+      display:grid;
+      grid-template-columns:220px minmax(0,1fr);
+      gap:20px;
+    }
+    nav {
+      background:white;
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:12px;
+      align-self:start;
+    }
+    nav button {
+      width:100%;
+      text-align:left;
+      background:transparent;
+      color:var(--navy);
+      margin:3px 0;
+      font-weight:500;
+    }
+    nav button.active {
+      background:var(--navy);
+      color:white;
+    }
+    .panel { min-height:260px; }
+    .muted { color:var(--muted); font-size:13px; }
+    .table-wrap { overflow-x:auto; }
+    table {
+      width:100%;
+      border-collapse:collapse;
+      font-size:13px;
+      margin-top:16px;
+    }
+    th,td {
+      text-align:left;
+      padding:12px 10px;
+      border-bottom:1px solid var(--border);
+      white-space:nowrap;
+    }
+    th { color:var(--muted); font-weight:600; }
+    .message {
+      padding:12px;
+      border-radius:7px;
+      background:#F5F3ED;
+      margin:12px 0;
+      font-size:13px;
+    }
+    .error { color:#9B2929; background:#FCECEC; }
+    .hidden { display:none; }
+    @media(max-width:700px) {
+      header { padding:18px; }
+      .brand { font-size:18px; }
+      main { margin:25px auto; }
+      .stats { grid-template-columns:1fr; }
+      .workspace { grid-template-columns:1fr; }
+      nav { display:grid; grid-template-columns:1fr 1fr; }
+      nav button { font-size:12px; }
+      h1 { font-size:27px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">LEX <span>&</span> IMPACT ACADEMY</div>
+    <div class="header-right">
+      <div id="adminName">Espace administration</div>
+      <button class="logout" id="logoutButton">Déconnexion</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="eyebrow">Administration générale</div>
+    <h1>Tableau de bord</h1>
+    <p class="intro">Pilotage et gestion de LEX & IMPACT ACADEMY.</p>
+
+    <div id="message" class="message">Vérification de votre accès administrateur...</div>
+
+    <div id="app" class="hidden">
+      <section class="stats">
+        <div class="card">
+          <div class="stat-label">Utilisateurs inscrits</div>
+          <div class="stat-number" id="studentCount">—</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Formations enregistrées</div>
+          <div class="stat-number" id="formationCount">—</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Demandes d'inscription</div>
+          <div class="stat-number" id="inscriptionCount">—</div>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <nav aria-label="Navigation administrative">
+          <button class="active" data-section="overview">Tableau de bord</button>
+          <button data-section="students">Étudiants</button>
+          <button data-section="formations">Formations</button>
+          <button data-section="inscriptions">Inscriptions</button>
+          <button data-section="school">École du droit</button>
+          <button data-section="laboratory">Laboratoire juridique</button>
+          <button data-section="clinic">Clinique juridique</button>
+          <button data-section="documents">Centre documentaire</button>
+          <button data-section="community">Communauté</button>
+          <button data-section="profile">Mon profil</button>
+        </nav>
+
+        <section class="panel">
+          <div id="overview">
+            <h2 class="section-title">Bienvenue dans votre espace</h2>
+            <p class="muted">Les indicateurs ci-dessus sont chargés depuis votre base de données Supabase.</p>
+            <p>Utilisez le menu pour accéder aux différents espaces de gestion.</p>
+          </div>
+
+          <div id="students" class="hidden">
+            <h2 class="section-title">Gestion des utilisateurs</h2>
+            <p class="muted">Liste des profils enregistrés sur la plateforme.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Nom complet</th><th>Email</th><th>Rôle</th></tr></thead>
+                <tbody id="studentsTable"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="formations" class="hidden">
+            <h2 class="section-title">Gestion des formations</h2>
+            <p>Le module sera activé après vérification de la structure exacte de la table formations.</p>
+          </div>
+
+          <div id="inscriptions" class="hidden">
+            <h2 class="section-title">Gestion des inscriptions</h2>
+            <p>Le module sera activé après vérification de la structure exacte de la table inscriptions.</p>
+          </div>
+
+          <div id="school" class="hidden"><h2 class="section-title">École du droit</h2><p>Gestion pédagogique à développer.</p></div>
+          <div id="laboratory" class="hidden"><h2 class="section-title">Laboratoire du raisonnement juridique</h2><p>Espace en préparation.</p></div>
+          <div id="clinic" class="hidden"><h2 class="section-title">Clinique juridique virtuelle</h2><p>Espace en préparation.</p></div>
+          <div id="documents" class="hidden"><h2 class="section-title">Centre documentaire</h2><p>Espace en préparation.</p></div>
+          <div id="community" class="hidden"><h2 class="section-title">Communauté des juristes</h2><p>Espace en préparation.</p></div>
+          <div id="profile" class="hidden"><h2 class="section-title">Mon profil</h2><p id="profileDetails"></p></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://bwgdotrwzcntiijvkvar.supabase.co";
+
+    // Remplace cette valeur par la clé publishable déjà présente dans login.html.
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ye33Y2BlZSYJyHmMTPuscQ_RrikCcwi";
+
+    const client = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY
+    );
+
+    const message = document.getElementById("message");
+    const app = document.getElementById("app");
+
+    function showMessage(text, type = "") {
+      message.textContent = text;
+      message.className = "message " + type;
+    }
+
+    async function startAdmin() {
+      try {
+        const { data: sessionData, error: sessionError } =
+          await client.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        const user = sessionData.session?.user;
+
+        if (!user) {
+          window.location.replace("./login.html");
+          return;
+        }
+
+        const { data: profile, error: profileError } = await client
+          .from("profiles")
+          .select("id,full_name,email,role")
+          .eq("id", user.id)
+          .single();
+
+        if (profileError) throw profileError;
+
+        if (profile.role !== "admin") {
+          showMessage("Accès réservé aux administrateurs.", "error");
+          await client.auth.signOut();
+          window.location.replace("./login.html");
+          return;
+        }
+
+        document.getElementById("adminName").textContent =
+          profile.full_name || "Administrateur";
+
+        document.getElementById("profileDetails").textContent =
+          (profile.full_name || "") + " — " + (profile.email || "");
+
+        app.classList.remove("hidden");
+        showMessage("Accès administrateur vérifié.");
+
+        await loadStatistics();
+        await loadStudents();
+
+      } catch (error) {
+        console.error(error);
+        showMessage("Erreur de vérification : " + error.message, "error");
+      }
+    }
+
+    async function loadStatistics() {
+      const [students, formations, inscriptions] = await Promise.all([
+        client.from("profiles").select("*", { count: "exact", head: true }),
+        client.from("formations").select("*", { count: "exact", head: true }),
+        client.from("inscriptions").select("*", { count: "exact", head: true })
+      ]);
+
+      document.getElementById("studentCount").textContent =
+        students.error ? "Indisponible" : students.count;
+
+      document.getElementById("formationCount").textContent =
+        formations.error ? "Indisponible" : formations.count;
+
+      document.getElementById("inscriptionCount").textContent =
+        inscriptions.error ? "Indisponible" : inscriptions.count;
+    }
+
+    async function loadStudents() {
+      const { data, error } = await client
+        .from("profiles")
+        .select("full_name,email,role")
+        .order("full_name", { ascending: true });
+
+      if (error) {
+        console.error(error);
+        document.getElementById("studentsTable").innerHTML =
+          "<tr><td colspan='3'>Impossible de charger les utilisateurs.</td></tr>";
+        return;
+      }
+
+      const tbody = document.getElementById("studentsTable");
+      tbody.replaceChildren();
+
+      data.forEach((person) => {
+        const tr = document.createElement("tr");
+        [person.full_name, person.email, person.role].forEach((value) => {
+          const td = document.createElement("td");
+          td.textContent = value || "—";
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.querySelectorAll("nav button").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll("nav button").forEach((b) =>
+          b.classList.remove("active")
+        );
+        button.classList.add("active");
+
+        document.querySelectorAll(".panel > div").forEach((section) =>
+          section.classList.add("hidden")
+        );
+
+        document.getElementById(button.dataset.section).classList.remove("hidden");
+      });
+    });
+
+    document.getElementById("logoutButton").addEventListener("click", async () => {
+      const { error } = await client.auth.signOut();
+      if (error) {
+        showMessage("Erreur lors de la déconnexion : " + error.message, "error");
+        return;
+      }
+      window.location.replace("./login.html");
+    });
+
+    startAdmin();
+  </script>
+</body>
+</html>
