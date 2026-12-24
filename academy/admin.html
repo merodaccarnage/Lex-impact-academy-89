@@ -203,15 +203,35 @@
           </div>
 
           <div id="students" class="hidden">
-            <h2 class="section-title">Gestion des utilisateurs</h2>
-            <p class="muted">Liste des profils enregistrés sur la plateforme.</p>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Nom complet</th><th>Email</th><th>Rôle</th></tr></thead>
-                <tbody id="studentsTable"></tbody>
-              </table>
-            </div>
-          </div>
+  <h2 class="section-title">Gestion des utilisateurs</h2>
+  <p class="muted">Consultez et recherchez les profils enregistrés sur la plateforme.</p>
+
+  <div style="margin:20px 0;">
+    <input
+      type="search"
+      id="studentSearch"
+      placeholder="Rechercher par nom ou adresse e-mail..."
+      style="width:100%; padding:14px; border:1px solid #ddd; border-radius:8px; font:inherit;"
+    >
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Nom complet</th>
+          <th>Email</th>
+          <th>Rôle</th>
+        </tr>
+      </thead>
+      <tbody id="studentsTable"></tbody>
+    </table>
+  </div>
+
+  <p id="studentsEmpty" class="muted hidden">
+    Aucun utilisateur correspondant à votre recherche.
+  </p>
+</div>
 
           <div id="formations" class="hidden">
             <h2 class="section-title">Gestion des formations</h2>
