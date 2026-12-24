@@ -340,7 +340,7 @@
     async function loadStudents() {
   const { data, error } = await client
     .from("profiles")
-    .select("full_name,email,role")
+    .select.select("id,full_name,email,role,created_at")
     .order("full_name", { ascending: true });
 
   const tbody = document.getElementById("studentsTable");
