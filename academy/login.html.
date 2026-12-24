@@ -1,0 +1,409 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10243A">
+  <title>Connexion | LEX & IMPACT ACADEMY</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --navy: #10243A;
+      --navy2: #1C3851;
+      --gold: #C6A15B;
+      --cream: #F5F3ED;
+      --white: #FFFFFF;
+      --muted: #687786;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--cream);
+      color: var(--navy);
+      font-family: 'DM Sans', sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 25px 7%;
+      border-bottom: 1px solid rgba(16,36,58,.08);
+      background: var(--white);
+    }
+
+    .brand {
+      display: inline-block;
+      text-decoration: none;
+      color: var(--navy);
+    }
+
+    .brand-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: .5px;
+    }
+
+    .brand-sub {
+      display: block;
+      color: var(--gold);
+      font-size: 10px;
+      letter-spacing: 4px;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 45px 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--white);
+      padding: 45px 38px;
+      border-radius: 5px;
+      box-shadow: 0 15px 45px rgba(16,36,58,.07);
+      border-top: 3px solid var(--gold);
+    }
+
+    .eyebrow {
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 13px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 34px;
+      line-height: 1.2;
+      margin-bottom: 12px;
+      color: var(--navy);
+    }
+
+    .intro {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+      margin-bottom: 30px;
+    }
+
+    .field {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 15px;
+      border: 1px solid #DCE1E5;
+      border-radius: 3px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      background: var(--white);
+      color: var(--navy);
+      transition: border .2s;
+    }
+
+    input:focus {
+      border-color: var(--gold);
+    }
+
+    .forgot {
+      display: block;
+      text-align: right;
+      margin-top: -8px;
+      margin-bottom: 23px;
+      color: var(--navy2);
+      font-size: 12px;
+      text-decoration: none;
+    }
+
+    .forgot:hover,
+    .signup a:hover {
+      color: var(--gold);
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      background: var(--navy);
+      color: var(--white);
+      border: none;
+      border-radius: 3px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s;
+    }
+
+    button:hover {
+      background: var(--navy2);
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .message {
+      display: none;
+      padding: 12px;
+      margin-bottom: 18px;
+      border-radius: 3px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .message.error {
+      display: block;
+      color: #842029;
+      background: #F8D7DA;
+    }
+
+    .message.success {
+      display: block;
+      color: #0F5132;
+      background: #D1E7DD;
+    }
+
+    .signup {
+      text-align: center;
+      margin-top: 25px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .signup a {
+      color: var(--navy);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    footer {
+      text-align: center;
+      padding: 22px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    @media (max-width: 480px) {
+      .login-card {
+        padding: 35px 24px;
+      }
+
+      h1 {
+        font-size: 29px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <a class="brand" href="./">
+    <span class="brand-name">LEX & IMPACT</span>
+    <span class="brand-sub">ACADEMY</span>
+  </a>
+</header>
+
+<main>
+  <section class="login-card">
+
+    <p class="eyebrow">Votre espace académique</p>
+
+    <h1>Bienvenue à nouveau.</h1>
+
+    <p class="intro">
+      Connectez-vous pour accéder à vos formations,
+      ressources et activités au sein de LEX & IMPACT ACADEMY.
+    </p>
+
+    <div id="message" class="message" role="status" aria-live="polite"></div>
+
+    <form id="loginForm">
+
+      <div class="field">
+        <label for="email">Adresse e-mail</label>
+        <input
+          type="email"
+          id="email"
+          placeholder="exemple@email.com"
+          autocomplete="email"
+          required
+        >
+      </div>
+
+      <div class="field">
+        <label for="password">Mot de passe</label>
+        <input
+          type="password"
+          id="password"
+          placeholder="Votre mot de passe"
+          autocomplete="current-password"
+          required
+        >
+      </div>
+
+      <a href="#" class="forgot" id="forgotPassword">
+        Mot de passe oublié ?
+      </a>
+
+      <button type="submit" id="loginButton">
+        Se connecter
+      </button>
+
+    </form>
+
+    <p class="signup">
+      Vous n'avez pas encore de compte ?
+      <a href="./">Créer un compte</a>
+    </p>
+
+  </section>
+</main>
+
+<footer>
+  © 2026 LEX & IMPACT ACADEMY — Tous droits réservés.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  const SUPABASE_URL =
+    "https://bwgdotrwzcntiijvkvar.supabase.co";
+
+  // Utiliser la même clé publishable que dans index.html.
+  const SUPABASE_PUBLISHABLE_KEY =
+    "sb_publishable_ye33Y2BlZSYJyHmMTPuscQ_RrikCcwi";
+
+  const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+
+  const loginForm = document.getElementById("loginForm");
+  const loginButton = document.getElementById("loginButton");
+  const message = document.getElementById("message");
+  const forgotPassword = document.getElementById("forgotPassword");
+
+  function showMessage(text, type) {
+    message.textContent = text;
+    message.className = "message " + type;
+  }
+
+  loginForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    loginButton.disabled = true;
+    loginButton.textContent = "Connexion en cours...";
+    message.className = "message";
+
+    try {
+      const { data, error } = await client.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+      const { data: profile, error: profileError } = await client
+        .from("profiles")
+        .select("role")
+        .eq("id", data.user.id)
+        .single();
+
+      if (profileError) {
+        await client.auth.signOut();
+        throw new Error("Impossible de vérifier votre profil. Contactez l'administration.");
+      }
+
+      if (profile.role !== "admin" && profile.role !== "student") {
+        await client.auth.signOut();
+        throw new Error("Votre rôle ne permet pas l'accès à cet espace.");
+      }
+
+      if (profile.role === "admin") {
+        window.location.href = "./admin.html";
+      } else {
+        window.location.href = "./dashboard.html";
+      }
+
+    } catch (error) {
+      showMessage(
+        error.message || "Une erreur est survenue lors de la connexion.",
+        "error"
+      );
+
+      loginButton.disabled = false;
+      loginButton.textContent = "Se connecter";
+    }
+  });
+
+  forgotPassword.addEventListener("click", async function(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("email").value.trim();
+
+    if (!email) {
+      showMessage(
+        "Veuillez d'abord saisir votre adresse e-mail.",
+        "error"
+      );
+      return;
+    }
+
+    forgotPassword.textContent = "Envoi en cours...";
+
+    try {
+      const { error } = await client.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + window.location.pathname
+      });
+
+      if (error) throw error;
+
+      showMessage(
+        "Si cette adresse possède un compte, un e-mail de réinitialisation lui sera envoyé.",
+        "success"
+      );
+
+    } catch (error) {
+      showMessage(error.message, "error");
+    } finally {
+      forgotPassword.textContent = "Mot de passe oublié ?";
+    }
+  });
+</script>
+
+</body>
+</html>
