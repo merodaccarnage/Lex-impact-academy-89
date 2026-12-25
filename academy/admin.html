@@ -466,6 +466,47 @@
       <tbody id="inscriptionsTable"></tbody>
     </table>
   </div>
+    <div id="inscriptionPaymentDetails" class="hidden"
+       style="margin-top:25px; padding:20px; background:#F5F3ED;
+       border:1px solid #ddd; border-radius:12px;">
+
+    <h3 style="color:#10243A;">
+      Vérification du paiement
+    </h3>
+
+    <div id="paymentDetailsContent">
+      Sélectionnez une demande pour consulter son paiement.
+    </div>
+
+    <div id="paymentReviewActions" class="hidden"
+         style="margin-top:20px;">
+
+      <label for="paymentAdminNote">
+        Observation de l'administration
+      </label>
+
+      <textarea
+        id="paymentAdminNote"
+        rows="3"
+        style="width:100%; margin-top:8px;"
+        placeholder="Motif du rejet ou observation facultative...">
+      </textarea>
+
+      <div style="margin-top:15px;">
+
+        <button type="button" id="verifyPaymentButton">
+          Valider le paiement
+        </button>
+
+        <button type="button" id="rejectPaymentButton"
+                style="margin-left:8px;">
+          Refuser le paiement
+        </button>
+
+      </div>
+    </div>
+
+  </div>
 </div>
 
 
@@ -801,7 +842,7 @@ async function loadInscriptions() {
   message.textContent = "Chargement des inscriptions...";
   tbody.replaceChildren();
 
-  const { data, error } = await client
+  const { data: inscriptions, error: inscriptionError } = await client
     .from("inscriptions")
     .select(`
       id,
@@ -814,17 +855,44 @@ async function loadInscriptions() {
     `)
     .order("created_at", { ascending: false });
 
-  if (error) {
-    console.error("Erreur inscriptions :", error);
-    message.textContent = "Erreur : " + error.message;
+  if (inscriptionError) {
+    console.error("Erreur inscriptions :", inscriptionError);
+    message.textContent = "Erreur : " + inscriptionError.message;
     return;
   }
 
-  allInscriptions = data || [];
+  const { data: payments, error: paymentError } = await client
+    .from("payment_submissions")
+    .select(`
+      id,
+      inscription_id,
+      payment_method_id,
+      amount,
+      transaction_reference,
+      proof_path,
+      status,
+      admin_note,
+      created_at,
+      payment_methods(name, phone_number, account_holder)
+    `)
+    .order("created_at", { ascending: false });
+
+  if (paymentError) {
+    console.error("Erreur paiements :", paymentError);
+    message.textContent =
+      "Erreur de chargement des paiements : " + paymentError.message;
+    return;
+  }
+
+  allInscriptions = (inscriptions || []).map((item) => ({
+    ...item,
+    payment: (payments || []).find(
+      (payment) => payment.inscription_id === item.id
+    ) || null
+  }));
 
   renderInscriptions();
 }
-
 function renderInscriptions() {
   const tbody = document.getElementById("inscriptionsTable");
   const message = document.getElementById("inscriptionsMessage");
@@ -850,6 +918,7 @@ function renderInscriptions() {
 
     const student = item.profiles || {};
     const formation = item.formations || {};
+    const payment = item.payment;
 
     const values = [
       (student.full_name || "Nom indisponible") +
@@ -867,23 +936,16 @@ function renderInscriptions() {
 
     const actions = document.createElement("td");
 
-    if (item.status === "pending") {
-      const approveButton = document.createElement("button");
-      approveButton.type = "button";
-      approveButton.textContent = "Approuver";
-      approveButton.onclick = () =>
-        updateInscriptionStatus(item.id, "approved");
+    if (payment) {
+      const detailsButton = document.createElement("button");
+      detailsButton.type = "button";
+      detailsButton.textContent = "Consulter le paiement";
 
-      const rejectButton = document.createElement("button");
-      rejectButton.type = "button";
-      rejectButton.textContent = "Refuser";
-      rejectButton.style.marginLeft = "6px";
-      rejectButton.onclick = () =>
-        updateInscriptionStatus(item.id, "rejected");
+      detailsButton.onclick = () => showInscriptionPayment(item);
 
-      actions.append(approveButton, rejectButton);
+      actions.appendChild(detailsButton);
     } else {
-      actions.textContent = "Aucune action";
+      actions.textContent = "Aucun paiement transmis";
     }
 
     tr.appendChild(actions);
@@ -894,32 +956,205 @@ function renderInscriptions() {
     ? filtered.length + " demande(s) affichée(s)."
     : "Aucune inscription trouvée.";
 }
+    let selectedPayment = null;
 
-async function updateInscriptionStatus(id, status) {
-  const confirmation = confirm(
-    status === "approved"
-      ? "Confirmez-vous l'approbation de cette inscription ? Vérifiez le paiement au préalable."
-      : "Confirmez-vous le refus de cette inscription ?"
-  );
+async function showInscriptionPayment(item) {
+  const panel = document.getElementById("inscriptionPaymentDetails");
+  const content = document.getElementById("paymentDetailsContent");
+  const actions = document.getElementById("paymentReviewActions");
 
-  if (!confirmation) return;
+  const payment = item.payment;
 
-  const { error } = await client
-    .from("inscriptions")
-    .update({ status: status })
-    .eq("id", id);
-
-  if (error) {
-    alert("Erreur : " + error.message);
-    console.error(error);
+  if (!payment) {
+    alert("Aucun paiement transmis pour cette inscription.");
     return;
   }
 
-  alert("Le statut de l'inscription a été mis à jour.");
+  selectedPayment = payment;
 
-  await loadInscriptions();
+  panel.classList.remove("hidden");
+  content.textContent = "Chargement du justificatif...";
+  actions.classList.add("hidden");
+
+  panel.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+
+  const student = item.profiles || {};
+  const formation = item.formations || {};
+  const method = Array.isArray(payment.payment_methods)
+    ? payment.payment_methods[0]
+    : payment.payment_methods;
+
+  const { data: fileData, error: fileError } = await client.storage
+    .from("payment-proofs")
+    .createSignedUrl(payment.proof_path, 300);
+
+  content.replaceChildren();
+
+  function addDetail(label, value) {
+    const paragraph = document.createElement("p");
+    const strong = document.createElement("strong");
+
+    strong.textContent = label + " : ";
+    paragraph.appendChild(strong);
+    paragraph.appendChild(
+      document.createTextNode(value || "Non renseigné")
+    );
+
+    content.appendChild(paragraph);
+  }
+
+  addDetail("Étudiant", student.full_name);
+  addDetail("Adresse e-mail", student.email);
+  addDetail("Formation", formation.title);
+  addDetail("Montant", payment.amount + " USD");
+  addDetail("Moyen de paiement", method?.name);
+  addDetail("Numéro du compte", method?.phone_number);
+  addDetail("Titulaire du compte", method?.account_holder);
+  addDetail("Référence de transaction", payment.transaction_reference);
+  addDetail("Statut du paiement", payment.status);
+
+  if (fileError) {
+    const errorMessage = document.createElement("p");
+    errorMessage.textContent =
+      "Impossible d'ouvrir le justificatif : " + fileError.message;
+    content.appendChild(errorMessage);
+  } else {
+    const link = document.createElement("a");
+    link.href = fileData.signedUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Ouvrir ou télécharger le justificatif";
+
+    content.appendChild(link);
+
+    const extension = payment.proof_path
+      .split(".")
+      .pop()
+      .toLowerCase();
+
+    if (["jpg", "jpeg", "png"].includes(extension)) {
+      const image = document.createElement("img");
+      image.src = fileData.signedUrl;
+      image.alt = "Justificatif de paiement";
+      image.style.maxWidth = "100%";
+      image.style.maxHeight = "400px";
+      image.style.display = "block";
+      image.style.marginTop = "15px";
+
+      content.appendChild(image);
+    } else if (extension === "pdf") {
+      const frame = document.createElement("iframe");
+      frame.src = fileData.signedUrl;
+      frame.style.width = "100%";
+      frame.style.height = "500px";
+      frame.style.marginTop = "15px";
+
+      content.appendChild(frame);
+    }
+  }
+
+  if (payment.status === "submitted" && item.status === "pending") {
+    actions.classList.remove("hidden");
+    document.getElementById("paymentAdminNote").value = "";
+  }
 }
+document.getElementById("verifyPaymentButton").addEventListener(
+  "click",
+  async function() {
+    if (!selectedPayment) {
+      alert("Aucun paiement sélectionné.");
+      return;
+    }
 
+    const confirmation = confirm(
+      "Confirmez-vous avoir vérifié et validé ce paiement ?"
+    );
+
+    if (!confirmation) return;
+
+    const button = this;
+    button.disabled = true;
+
+    const note = document.getElementById("paymentAdminNote").value.trim();
+
+    const { error } = await client.rpc(
+      "verify_payment_and_approve",
+      {
+        p_payment_submission_id: selectedPayment.id,
+        p_admin_note: note || null
+      }
+    );
+
+    button.disabled = false;
+
+    if (error) {
+      alert("Erreur lors de la validation : " + error.message);
+      console.error(error);
+      return;
+    }
+
+    alert("Paiement validé. Inscription approuvée.");
+
+    document.getElementById("inscriptionPaymentDetails")
+      .classList.add("hidden");
+
+    selectedPayment = null;
+    await loadInscriptions();
+  }
+);
+
+document.getElementById("rejectPaymentButton").addEventListener(
+  "click",
+  async function() {
+    if (!selectedPayment) {
+      alert("Aucun paiement sélectionné.");
+      return;
+    }
+
+    const note = document.getElementById("paymentAdminNote").value.trim();
+
+    if (!note) {
+      alert("Veuillez indiquer le motif du rejet.");
+      return;
+    }
+
+    const confirmation = confirm(
+      "Confirmez-vous le rejet de ce paiement ?"
+    );
+
+    if (!confirmation) return;
+
+    const button = this;
+    button.disabled = true;
+
+    const { error } = await client.rpc(
+      "reject_payment_submission",
+      {
+        p_payment_submission_id: selectedPayment.id,
+        p_admin_note: note
+      }
+    );
+
+    button.disabled = false;
+
+    if (error) {
+      alert("Erreur lors du rejet : " + error.message);
+      console.error(error);
+      return;
+    }
+
+    alert("Paiement rejeté.");
+
+    document.getElementById("inscriptionPaymentDetails")
+      .classList.add("hidden");
+
+    selectedPayment = null;
+    await loadInscriptions();
+  }
+);
 document
   .getElementById("inscriptionFilter")
   .addEventListener("change", renderInscriptions);
