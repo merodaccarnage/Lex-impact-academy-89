@@ -355,16 +355,17 @@
       document.getElementById("inscriptionCount").textContent =
         inscriptions.error ? "Indisponible" : inscriptions.count;
     }
-
-    async function loadStudents() {
+ 
+async function loadStudents() {
   const { data, error } = await client
     .from("profiles")
-    .select.select("id,full_name,email,role,created_at")
+    .select("id,full_name,email,role,created_at")
     .order("full_name", { ascending: true });
 
   const tbody = document.getElementById("studentsTable");
   const searchInput = document.getElementById("studentSearch");
   const emptyMessage = document.getElementById("studentsEmpty");
+  const details = document.getElementById("studentDetails");
 
   if (error) {
     console.error(error);
@@ -374,6 +375,33 @@
     return;
   }
 
+  function displayStudentDetails(person) {
+    document.getElementById("detailName").textContent =
+      person.full_name || "—";
+
+    document.getElementById("detailEmail").textContent =
+      person.email || "—";
+
+    document.getElementById("detailId").textContent =
+      person.id || "—";
+
+    document.getElementById("detailRole").textContent =
+      person.role || "—";
+
+    const date = person.created_at
+      ? new Date(person.created_at).toLocaleString("fr-FR")
+      : "Non disponible";
+
+    document.getElementById("detailCreatedAt").textContent = date;
+
+    details.classList.remove("hidden");
+    details.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  window.closeStudentDetails = function () {
+    details.classList.add("hidden");
+  };
+
   function displayStudents() {
     const searchTerm = searchInput.value.trim().toLowerCase();
 
@@ -381,13 +409,15 @@
       const name = (person.full_name || "").toLowerCase();
       const email = (person.email || "").toLowerCase();
 
-      return name.includes(searchTerm) || email.includes(searchTerm);
+      return name.includes(searchTerm) ||
+             email.includes(searchTerm);
     });
 
     tbody.replaceChildren();
 
     filteredData.forEach((person) => {
       const tr = document.createElement("tr");
+      tr.style.cursor = "pointer";
 
       [person.full_name, person.email, person.role].forEach((value) => {
         const td = document.createElement("td");
@@ -395,10 +425,17 @@
         tr.appendChild(td);
       });
 
+      tr.addEventListener("click", () => {
+        displayStudentDetails(person);
+      });
+
       tbody.appendChild(tr);
     });
 
-    emptyMessage.classList.toggle("hidden", filteredData.length !== 0);
+    emptyMessage.classList.toggle(
+      "hidden",
+      filteredData.length !== 0
+    );
   }
 
   searchInput.oninput = displayStudents;
