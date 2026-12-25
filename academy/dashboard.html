@@ -1,0 +1,656 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10243A">
+  <title>Mon espace | LEX & IMPACT ACADEMY</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --navy:#10243A;
+      --navy2:#1C3851;
+      --gold:#C6A15B;
+      --cream:#F5F3ED;
+      --white:#FFFFFF;
+      --muted:#687786;
+      --border:#E6E8EA;
+    }
+
+    * { box-sizing:border-box; }
+
+    body {
+      margin:0;
+      background:var(--cream);
+      color:var(--navy);
+      font-family:'DM Sans',sans-serif;
+    }
+
+    header {
+      background:var(--navy);
+      color:white;
+      padding:22px 6%;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:15px;
+    }
+
+    .brand {
+      font-family:'Playfair Display',serif;
+      font-size:21px;
+      font-weight:700;
+    }
+
+    .brand span { color:var(--gold); }
+
+    .header-right {
+      text-align:right;
+      font-size:13px;
+    }
+
+    button {
+      cursor:pointer;
+      border:0;
+      border-radius:6px;
+      padding:12px 17px;
+      font-family:inherit;
+      font-weight:600;
+    }
+
+    button:disabled {
+      opacity:.6;
+      cursor:not-allowed;
+    }
+
+    .logout {
+      background:transparent;
+      border:1px solid #ffffff70;
+      color:white;
+      margin-top:8px;
+    }
+
+    main {
+      max-width:1180px;
+      margin:35px auto;
+      padding:0 20px 50px;
+    }
+
+    .eyebrow {
+      color:var(--gold);
+      text-transform:uppercase;
+      letter-spacing:2px;
+      font-size:11px;
+      font-weight:700;
+    }
+
+    h1,h2,h3 {
+      font-family:'Playfair Display',serif;
+    }
+
+    h1 { font-size:32px; margin:8px 0; }
+
+    .intro {
+      color:var(--muted);
+      margin-bottom:28px;
+      line-height:1.7;
+    }
+
+    .workspace {
+      display:grid;
+      grid-template-columns:220px minmax(0,1fr);
+      gap:20px;
+    }
+
+    nav {
+      background:white;
+      border:1px solid var(--border);
+      border-radius:10px;
+      padding:12px;
+      align-self:start;
+    }
+
+    nav button {
+      width:100%;
+      text-align:left;
+      background:transparent;
+      color:var(--navy);
+      margin:3px 0;
+      font-weight:500;
+    }
+
+    nav button.active {
+      background:var(--navy);
+      color:white;
+    }
+
+    .panel {
+      background:white;
+      border:1px solid var(--border);
+      border-radius:10px;
+      padding:24px;
+      min-height:300px;
+    }
+
+    .section-title {
+      margin:0 0 12px;
+      font-size:22px;
+    }
+
+    .muted {
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.7;
+    }
+
+    .message {
+      padding:13px;
+      border-radius:6px;
+      background:#F5F3ED;
+      margin:12px 0;
+      font-size:13px;
+      line-height:1.6;
+    }
+
+    .error {
+      color:#9B2929;
+      background:#FCECEC;
+    }
+
+    .success {
+      color:#0F5132;
+      background:#E4F3E9;
+    }
+
+    .hidden { display:none !important; }
+
+    .cards {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:16px;
+      margin-top:20px;
+    }
+
+    .course-card {
+      border:1px solid var(--border);
+      border-radius:9px;
+      padding:20px;
+      background:white;
+    }
+
+    .course-card h3 {
+      font-size:19px;
+      margin:10px 0;
+    }
+
+    .category {
+      color:var(--gold);
+      font-size:11px;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:1px;
+    }
+
+    .price {
+      font-weight:700;
+      margin:16px 0;
+    }
+
+    .primary {
+      background:var(--navy);
+      color:white;
+    }
+
+    .secondary {
+      background:var(--gold);
+      color:var(--navy);
+    }
+
+    .status {
+      display:inline-block;
+      padding:6px 9px;
+      border-radius:4px;
+      background:#F5F3ED;
+      font-size:12px;
+      margin-top:8px;
+    }
+
+    .profile-line {
+      padding:13px 0;
+      border-bottom:1px solid var(--border);
+      font-size:14px;
+    }
+
+    footer {
+      text-align:center;
+      padding:25px;
+      color:var(--muted);
+      font-size:11px;
+    }
+
+    @media(max-width:700px) {
+      header { padding:18px; }
+      .brand { font-size:17px; }
+      main { margin:25px auto; }
+      .workspace { grid-template-columns:1fr; }
+      nav { display:grid; grid-template-columns:1fr 1fr; }
+      nav button { font-size:12px; }
+      .cards { grid-template-columns:1fr; }
+      h1 { font-size:27px; }
+      .panel { padding:18px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">LEX <span>&</span> IMPACT ACADEMY</div>
+  <div class="header-right">
+    <div id="studentName">Espace étudiant</div>
+    <button class="logout" id="logoutButton">Déconnexion</button>
+  </div>
+</header>
+
+<main>
+  <div class="eyebrow">Espace académique</div>
+  <h1>Mon tableau de bord</h1>
+  <p class="intro">
+    Bienvenue dans votre espace personnel.
+    Retrouvez vos formations et suivez vos inscriptions.
+  </p>
+
+  <div id="message" class="message">
+    Vérification de votre accès...
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="workspace">
+
+      <nav aria-label="Navigation étudiant">
+        <button class="active" data-section="overview">Accueil</button>
+        <button data-section="catalogue">Formations</button>
+        <button data-section="myCourses">Mes formations</button>
+        <button data-section="profile">Mon profil</button>
+      </nav>
+
+      <section class="panel">
+
+        <div id="overview">
+          <h2 class="section-title">Bienvenue dans votre espace</h2>
+          <p class="muted">
+            Votre parcours académique commence ici.
+            Découvrez les formations disponibles et accédez
+            à celles auxquelles vous êtes inscrit.
+          </p>
+
+          <div class="cards">
+            <div class="course-card">
+              <div class="category">Catalogue</div>
+              <h3>Découvrir les formations</h3>
+              <p class="muted">
+                Consultez les enseignements proposés par l'Academy.
+              </p>
+              <button class="primary" onclick="showSection('catalogue')">
+                Voir les formations
+              </button>
+            </div>
+
+            <div class="course-card">
+              <div class="category">Mon parcours</div>
+              <h3>Mes formations</h3>
+              <p class="muted">
+                Retrouvez vos inscriptions et leur état de validation.
+              </p>
+              <button class="secondary" onclick="showSection('myCourses')">
+                Consulter mes inscriptions
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="catalogue" class="hidden">
+          <h2 class="section-title">Catalogue des formations</h2>
+          <p class="muted">
+            Découvrez les formations publiées par LEX & IMPACT ACADEMY.
+          </p>
+          <div id="catalogueMessage" class="muted"></div>
+          <div id="formationList" class="cards"></div>
+        </div>
+
+        <div id="myCourses" class="hidden">
+          <h2 class="section-title">Mes formations</h2>
+          <p class="muted">
+            Retrouvez ici vos inscriptions et leur statut.
+          </p>
+          <div id="myCoursesList" class="cards"></div>
+        </div>
+
+        <div id="profile" class="hidden">
+          <h2 class="section-title">Mon profil</h2>
+          <div class="profile-line">
+            <strong>Nom complet :</strong>
+            <span id="profileName">—</span>
+          </div>
+          <div class="profile-line">
+            <strong>Adresse e-mail :</strong>
+            <span id="profileEmail">—</span>
+          </div>
+          <div class="profile-line">
+            <strong>Rôle :</strong>
+            <span>Étudiant</span>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  © 2026 LEX & IMPACT ACADEMY — Tous droits réservés.
+</footer>
+
+<script>
+  const SUPABASE_URL =
+    "https://bwgdotrwzcntiijvkvar.supabase.co";
+
+  const SUPABASE_PUBLISHABLE_KEY =
+    "sb_publishable_ye33Y2BlZSYJyHmMTPuscQ_RrikCcwi";
+
+  const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+
+  const message = document.getElementById("message");
+  const app = document.getElementById("app");
+
+  let currentUser = null;
+  let currentProfile = null;
+  let formations = [];
+  let inscriptions = [];
+
+  function showMessage(text, type = "") {
+    message.textContent = text;
+    message.className = "message" + (type ? " " + type : "");
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function(char) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char];
+    });
+  }
+
+  function showSection(section) {
+    document.querySelectorAll(
+      "#app .panel > div"
+    ).forEach(function(element) {
+      element.classList.add("hidden");
+    });
+
+    document.getElementById(section).classList.remove("hidden");
+
+    document.querySelectorAll("nav button").forEach(function(button) {
+      button.classList.toggle(
+        "active",
+        button.dataset.section === section
+      );
+    });
+
+    if (section === "catalogue") loadFormations();
+    if (section === "myCourses") loadMyCourses();
+  }
+
+  document.querySelectorAll("nav button").forEach(function(button) {
+    button.addEventListener("click", function() {
+      showSection(button.dataset.section);
+    });
+  });
+
+  async function loadFormations() {
+    const container = document.getElementById("formationList");
+    const status = document.getElementById("catalogueMessage");
+
+    container.innerHTML = "";
+    status.textContent = "Chargement des formations...";
+
+    const { data, error } = await client
+      .from("formations")
+      .select("id,title,description,category,price,status")
+      .eq("status", "published")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      status.textContent = "Impossible de charger les formations.";
+      console.error(error);
+      return;
+    }
+
+    formations = data || [];
+
+    if (formations.length === 0) {
+      status.textContent = "Aucune formation publiée pour le moment.";
+      return;
+    }
+
+    status.textContent = "";
+
+    formations.forEach(function(formation) {
+      const inscription = inscriptions.find(function(item) {
+        return Number(item.formation_id) === Number(formation.id);
+      });
+
+      let action = "";
+
+      if (inscription && ["approved", "completed"].includes(inscription.status)) {
+        action = '<span class="status">Inscription validée</span>';
+      } else if (inscription && inscription.status === "pending") {
+        action = '<span class="status">Demande en attente</span>';
+      } else if (inscription && inscription.status === "rejected") {
+        action = '<button class="primary" onclick="enroll(' + formation.id + ')">Faire une nouvelle demande</button>';
+      } else {
+        action = '<button class="primary" onclick="enroll(' + formation.id + ')">S’inscrire</button>';
+      }
+
+      const card = document.createElement("article");
+      card.className = "course-card";
+
+      card.innerHTML = `
+        <div class="category">${escapeHTML(formation.category || "Formation")}</div>
+        <h3>${escapeHTML(formation.title)}</h3>
+        <p class="muted">${escapeHTML(formation.description || "Aucune description disponible.")}</p>
+        <div class="price">${Number(formation.price) === 0 ? "Gratuit" : escapeHTML(formation.price) + " $"} </div>
+        ${action}
+      `;
+
+      container.appendChild(card);
+    });
+  }
+
+  async function enroll(formationId) {
+    const formation = formations.find(function(item) {
+      return Number(item.id) === Number(formationId);
+    });
+
+    if (!formation) return;
+
+    const existing = inscriptions.find(function(item) {
+      return Number(item.formation_id) === Number(formationId);
+    });
+
+    if (existing && existing.status === "pending") {
+      alert("Votre demande est déjà en attente.");
+      return;
+    }
+
+    if (existing && ["approved", "completed"].includes(existing.status)) {
+      alert("Vous êtes déjà inscrit à cette formation.");
+      return;
+    }
+
+    if (Number(formation.price) === 0) {
+      const { error } = await client.rpc(
+        "enroll_free_formation",
+        { p_formation_id: formationId }
+      );
+
+      if (error) {
+        alert("Erreur lors de l'inscription : " + error.message);
+        return;
+      }
+
+      alert("Votre inscription gratuite est confirmée !");
+    } else {
+      const { error } = await client
+        .from("inscriptions")
+        .insert({
+          student_id: currentUser.id,
+          formation_id: formationId,
+          status: "pending"
+        });
+
+      if (error) {
+        alert("Erreur lors de la demande : " + error.message);
+        return;
+      }
+
+      alert("Votre demande a été enregistrée. L'accès sera accordé après validation.");
+    }
+
+    await loadMyData();
+    await loadFormations();
+  }
+
+  async function loadMyCourses() {
+    const container = document.getElementById("myCoursesList");
+    container.innerHTML = "";
+
+    if (inscriptions.length === 0) {
+      container.innerHTML =
+        '<p class="muted">Vous n’avez encore aucune inscription.</p>';
+      return;
+    }
+
+    inscriptions.forEach(function(inscription) {
+      const formation = formations.find(function(item) {
+        return Number(item.id) === Number(inscription.formation_id);
+      });
+
+      const title = formation
+        ? formation.title
+        : "Formation #" + inscription.formation_id;
+
+      const statuses = {
+        pending: "Demande en attente",
+        approved: "Inscription validée",
+        rejected: "Demande refusée",
+        completed: "Formation terminée"
+      };
+
+      const card = document.createElement("article");
+      card.className = "course-card";
+
+      card.innerHTML = `
+        <h3>${escapeHTML(title)}</h3>
+        <span class="status">${statuses[inscription.status] || "Statut inconnu"}</span>
+      `;
+
+      container.appendChild(card);
+    });
+  }
+
+  async function loadMyData() {
+    const { data, error } = await client
+      .from("inscriptions")
+      .select("id,formation_id,status,created_at")
+      .eq("student_id", currentUser.id)
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Erreur inscriptions :", error);
+      throw error;
+    }
+
+    inscriptions = data || [];
+  }
+
+  async function startDashboard() {
+    const { data: sessionData, error: sessionError } =
+      await client.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    const session = sessionData.session;
+
+    if (!session) {
+      window.location.href = "./login.html";
+      return;
+    }
+
+    currentUser = session.user;
+
+    const { data: profile, error: profileError } = await client
+      .from("profiles")
+      .select("id,full_name,email,role")
+      .eq("id", currentUser.id)
+      .single();
+
+    if (profileError) throw profileError;
+
+    if (profile.role !== "student") {
+      await client.auth.signOut();
+      window.location.href = "./login.html";
+      return;
+    }
+
+    currentProfile = profile;
+
+    document.getElementById("studentName").textContent =
+      profile.full_name || "Étudiant";
+
+    document.getElementById("profileName").textContent =
+      profile.full_name || "—";
+
+    document.getElementById("profileEmail").textContent =
+      profile.email || currentUser.email || "—";
+
+    await loadMyData();
+
+    app.classList.remove("hidden");
+    message.classList.add("hidden");
+
+    await loadFormations();
+  }
+
+  document.getElementById("logoutButton").addEventListener(
+    "click",
+    async function() {
+      await client.auth.signOut();
+      window.location.href = "./login.html";
+    }
+  );
+
+  startDashboard().catch(function(error) {
+    console.error(error);
+    showMessage(
+      "Une erreur empêche le chargement de votre espace : " + error.message,
+      "error"
+    );
+  });
+</script>
+
+</body>
+</html>
