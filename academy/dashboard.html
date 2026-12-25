@@ -485,7 +485,9 @@
     return;
   }
 
-  paymentMethods = data || [];
+  console.log("Moyens de paiement récupérés :", data);
+console.log("Erreur de chargement :", error);
+paymentMethods = data || [];
 }
 async function loadPaymentSubmissions() {
   const { data, error } = await client
