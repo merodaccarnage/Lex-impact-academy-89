@@ -469,11 +469,11 @@ async function loadStudents() {
       .maybeSingle();
 
     if (updateError) {
-      console.error(updateError);
-      editMessage.textContent =
-        "Erreur : impossible d'enregistrer les modifications.";
-      return;
-    }
+  console.error("Erreur Supabase :", updateError);
+  editMessage.textContent =
+    "Erreur Supabase : " + updateError.message;
+  return;
+}
 
     if (!updatedProfile) {
       editMessage.textContent =
