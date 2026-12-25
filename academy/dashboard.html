@@ -169,6 +169,66 @@
     }
 
     .hidden { display:none !important; }
+    .payment-method {
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:16px;
+  margin:12px 0;
+  background:var(--white);
+}
+
+.payment-method.selected {
+  border:2px solid var(--gold);
+}
+
+.payment-method label {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  cursor:pointer;
+  font-weight:600;
+}
+
+.payment-details {
+  background:var(--cream);
+  padding:15px;
+  border-radius:7px;
+  margin-top:12px;
+}
+
+.payment-details p {
+  font-size:13px;
+  line-height:1.7;
+}
+
+.payment-form-field {
+  margin:15px 0;
+}
+
+.payment-form-field label {
+  display:block;
+  font-size:13px;
+  font-weight:600;
+  margin-bottom:7px;
+}
+
+.payment-form-field input {
+  width:100%;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:6px;
+  font:inherit;
+}
+
+.payment-logo {
+  width:42px;
+  height:42px;
+  object-fit:contain;
+}
+
+.payment-action {
+  margin-top:15px;
+}
 
     .cards {
       display:grid;
@@ -330,6 +390,15 @@
             Retrouvez ici vos inscriptions et leur statut.
           </p>
           <div id="myCoursesList" class="cards"></div>
+          <div id="paymentArea" class="hidden">
+  <h2 class="section-title">Paiement de la formation</h2>
+  <p class="muted">
+    Effectuez votre paiement puis transmettez votre référence
+    de transaction et votre justificatif pour vérification.
+  </p>
+
+  <div id="paymentFormContainer"></div>
+</div>
         </div>
 
         <div id="profile" class="hidden">
@@ -376,6 +445,8 @@
   let currentProfile = null;
   let formations = [];
   let inscriptions = [];
+  let paymentMethods = [];
+  let paymentSubmissions = [];
 
   function showMessage(text, type = "") {
     message.textContent = text;
@@ -402,7 +473,34 @@
     });
 
     document.getElementById(section).classList.remove("hidden");
+    async function loadPaymentMethods() {
+  const { data, error } = await client
+    .from("payment_methods")
+    .select("id,name,phone_number,account_holder,logo_url")
+    .eq("is_active", true)
+    .order("id");
 
+  if (error) {
+    console.error("Erreur moyens de paiement :", error);
+    return;
+  }
+
+  paymentMethods = data || [];
+}
+async function loadPaymentSubmissions() {
+  const { data, error } = await client
+    .from("payment_submissions")
+    .select("id,inscription_id,status,admin_note,created_at")
+    .eq("student_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Erreur paiements :", error);
+    return;
+  }
+
+  paymentSubmissions = data || [];
+}
     document.querySelectorAll("nav button").forEach(function(button) {
       button.classList.toggle(
         "active",
@@ -479,7 +577,52 @@
       container.appendChild(card);
     });
   }
+function renderPaymentForm(inscription, formation) {
+  const area = document.getElementById("paymentArea");
+  const container = document.getElementById("paymentFormContainer");
 
+  area.classList.remove("hidden");
+
+  if (!paymentMethods.length) {
+    container.innerHTML =
+      '<p class="message error">Aucun moyen de paiement disponible pour le moment.</p>';
+    return;
+  }
+
+  container.innerHTML = `
+    <div id="paymentMethodsList"></div>
+
+    <div class="payment-form-field">
+      <label for="transactionReference">Référence de transaction</label>
+      <input
+        id="transactionReference"
+        type="text"
+        placeholder="Ex. : référence de votre paiement"
+        required
+      >
+    </div>
+
+    <div class="payment-form-field">
+      <label for="paymentProof">Justificatif de paiement (JPG, PNG ou PDF)</label>
+      <input
+        id="paymentProof"
+        type="file"
+        accept=".jpg,.jpeg,.png,.pdf"
+        required
+      >
+    </div>
+
+    <button class="primary payment-action" id="submitPaymentButton">
+      Envoyer mon paiement
+    </button>
+
+    <div id="paymentFormMessage"></div>
+  `;
+      displayPaymentMethods();
+  document.getElementById("submitPaymentButton").addEventListener("click", function() {
+  submitPayment(inscription, formation);
+});
+}
   async function enroll(formationId) {
     const formation = formations.find(function(item) {
       return Number(item.id) === Number(formationId);
@@ -533,10 +676,142 @@
     await loadMyData();
     await loadFormations();
   }
+function displayPaymentMethods() {
+  const container = document.getElementById("paymentMethodsList");
 
+  if (!container) return;
+
+  container.innerHTML = paymentMethods.map(function(method) {
+    return `
+      <div class="payment-method">
+        <label>
+          <input
+            type="radio"
+            name="paymentMethod"
+            value="${method.id}"
+            required
+          >
+          ${escapeHTML(method.name)}
+        </label>
+
+        <div class="payment-details">
+          <p><strong>Numéro :</strong> ${escapeHTML(method.phone_number)}</p>
+          <p><strong>Titulaire :</strong> ${escapeHTML(method.account_holder)}</p>
+          <button
+            type="button"
+            class="secondary"
+            onclick="copyPaymentNumber('${escapeHTML(method.phone_number)}')"
+          >
+            Copier le numéro
+          </button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+  function copyPaymentNumber(phoneNumber) {
+  navigator.clipboard.writeText(phoneNumber)
+    .then(function() {
+      alert("Numéro copié avec succès !");
+    })
+    .catch(function() {
+      alert("Impossible de copier le numéro. Veuillez le copier manuellement.");
+    });
+}
+  async function submitPayment(inscription, formation) {
+  const methodInput = document.querySelector(
+    'input[name="paymentMethod"]:checked'
+  );
+
+  const reference = document.getElementById(
+    "transactionReference"
+  ).value.trim();
+
+  const file = document.getElementById("paymentProof").files[0];
+
+  const result = document.getElementById("paymentFormMessage");
+  const button = document.getElementById("submitPaymentButton");
+
+  if (!methodInput) {
+    result.innerHTML = '<p class="message error">Veuillez choisir un moyen de paiement.</p>';
+    return;
+  }
+
+  if (!reference || !file) {
+    result.innerHTML = '<p class="message error">Veuillez fournir la référence et le justificatif.</p>';
+    return;
+  }
+
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "application/pdf"
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    result.innerHTML = '<p class="message error">Format non accepté. Utilisez JPG, PNG ou PDF.</p>';
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    result.innerHTML = '<p class="message error">Le fichier ne doit pas dépasser 5 Mo.</p>';
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Envoi en cours...";
+
+  try {
+    const extension = file.name.split(".").pop().toLowerCase();
+    const proofPath = currentUser.id + "/" +
+      inscription.id + "_" + Date.now() + "." + extension;
+
+    const { error: uploadError } = await client.storage
+      .from("payment-proofs")
+      .upload(proofPath, file, {
+        contentType: file.type,
+        upsert: false
+      });
+
+    if (uploadError) throw uploadError;
+
+    const { error: insertError } = await client
+      .from("payment_submissions")
+      .insert({
+        student_id: currentUser.id,
+        formation_id: formation.id,
+        inscription_id: inscription.id,
+        payment_method_id: Number(methodInput.value),
+        amount: formation.price,
+        transaction_reference: reference,
+        proof_path: proofPath,
+        status: "submitted"
+      });
+
+    if (insertError) throw insertError;
+
+    result.innerHTML =
+      '<p class="message success">Votre justificatif a été transmis. Votre paiement sera vérifié par l’administration.</p>';
+
+    button.textContent = "Paiement transmis";
+
+  } catch (error) {
+    console.error("Erreur paiement :", error);
+
+    result.innerHTML =
+      '<p class="message error">Échec de l’envoi : ' +
+      escapeHTML(error.message) +
+      '</p>';
+
+    button.disabled = false;
+    button.textContent = "Réessayer l’envoi";
+  }
+}
   async function loadMyCourses() {
     const container = document.getElementById("myCoursesList");
     container.innerHTML = "";
+    const paymentArea = document.getElementById("paymentArea");
+paymentArea.classList.add("hidden");
 
     if (inscriptions.length === 0) {
       container.innerHTML =
@@ -559,6 +834,11 @@
         rejected: "Demande refusée",
         completed: "Formation terminée"
       };
+      const paymentStatuses = {
+  submitted: "Paiement transmis — en attente de vérification",
+  verified: "Paiement vérifié",
+  rejected: "Paiement refusé — nouvelle soumission possible"
+};
 
       const card = document.createElement("article");
       card.className = "course-card";
@@ -567,7 +847,37 @@
         <h3>${escapeHTML(title)}</h3>
         <span class="status">${statuses[inscription.status] || "Statut inconnu"}</span>
       `;
+const existingPayment = paymentSubmissions.find(function(payment) {
+  return payment.inscription_id === inscription.id;
+});
+if (existingPayment) {
+  const paymentMessage = document.createElement("p");
+  paymentMessage.className = "message";
 
+  paymentMessage.textContent =
+    paymentStatuses[existingPayment.status] ||
+    "Statut du paiement inconnu";
+
+  card.appendChild(paymentMessage);
+
+  if (existingPayment.admin_note) {
+    const adminNote = document.createElement("p");
+    adminNote.className = "muted";
+    adminNote.textContent =
+      "Note de l’administration : " + existingPayment.admin_note;
+
+    card.appendChild(adminNote);
+  }
+}
+if (
+  inscription.status === "pending" &&
+  formation &&
+  Number(formation.price) > 0 &&
+  (!existingPayment || existingPayment.status === "rejected") &&
+  document.getElementById("paymentArea").classList.contains("hidden")
+) {
+  renderPaymentForm(inscription, formation);
+}
       container.appendChild(card);
     });
   }
@@ -633,6 +943,9 @@
     message.classList.add("hidden");
 
     await loadFormations();
+    await loadPaymentMethods();
+    await loadPaymentSubmissions();
+    await loadMyCourses();
   }
 
   document.getElementById("logoutButton").addEventListener(
