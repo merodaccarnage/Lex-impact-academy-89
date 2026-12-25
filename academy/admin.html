@@ -232,25 +232,54 @@
   Aucun utilisateur correspondant à votre recherche.
 </p>
 
+
 <div id="studentDetails" class="hidden"
      style="margin-top:28px; padding:24px; background:#FFFFFF; border:1px solid #E5E1D8; border-radius:12px;">
 
   <h3 style="color:#10243A; margin-top:0;">Fiche de l'étudiant</h3>
 
-  <p><strong>Nom complet :</strong> <span id="detailName">—</span></p>
   <p><strong>Adresse e-mail :</strong> <span id="detailEmail">—</span></p>
   <p><strong>Identifiant :</strong> <span id="detailId">—</span></p>
-  <p><strong>Rôle :</strong> <span id="detailRole">—</span></p>
   <p><strong>Date de création :</strong> <span id="detailCreatedAt">—</span></p>
+
+  <div style="margin-top:20px;">
+    <label for="editStudentName"><strong>Nom complet</strong></label>
+    <input
+      type="text"
+      id="editStudentName"
+      style="display:block; width:100%; box-sizing:border-box; padding:12px; margin-top:8px; border:1px solid #ddd; border-radius:8px; font:inherit;"
+    >
+  </div>
+
+  <div style="margin-top:18px;">
+    <label for="editStudentRole"><strong>Rôle</strong></label>
+    <select
+      id="editStudentRole"
+      style="display:block; width:100%; box-sizing:border-box; padding:12px; margin-top:8px; border:1px solid #ddd; border-radius:8px; font:inherit;"
+    >
+      <option value="student">Étudiant</option>
+      <option value="admin">Administrateur</option>
+    </select>
+  </div>
+
+  <p id="studentEditMessage" class="muted"></p>
+
+  <button
+    type="button"
+    onclick="saveStudentChanges()"
+    style="margin-top:16px; padding:12px 20px; background:#C6A15B; color:#10243A; border:0; border-radius:6px; cursor:pointer; font-weight:600;">
+    Enregistrer les modifications
+  </button>
 
   <button
     type="button"
     onclick="closeStudentDetails()"
-    style="margin-top:12px; padding:10px 18px; background:#10243A; color:white; border:0; border-radius:6px; cursor:pointer;">
+    style="margin-top:12px; margin-left:8px; padding:12px 20px; background:#10243A; color:white; border:0; border-radius:6px; cursor:pointer;">
     Fermer la fiche
   </button>
 </div>
 </div>
+
 
           <div id="formations" class="hidden">
             <h2 class="section-title">Gestion des formations</h2>
