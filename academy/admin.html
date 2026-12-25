@@ -281,10 +281,137 @@
 </div>
 
 
-          <div id="formations" class="hidden">
-            <h2 class="section-title">Gestion des formations</h2>
-            <p>Le module sera activé après vérification de la structure exacte de la table formations.</p>
-          </div>
+          
+<div id="formations" class="hidden">
+
+  <h2 class="section-title">Gestion des formations</h2>
+  <p class="muted">
+    Créez, gérez et publiez les formations proposées par LEX & IMPACT ACADEMY.
+  </p>
+
+  <!-- FORMULAIRE DE CREATION ET DE MODIFICATION -->
+  <div style="margin-top:28px; padding:24px; background:#FFFFFF; border:1px solid #E5E1D8; border-radius:12px;">
+
+    <h3 id="formationFormTitle" style="color:#10243A; margin-top:0;">
+      Ajouter une formation
+    </h3>
+
+    <form id="formationForm">
+
+      <div style="margin-bottom:16px;">
+        <label for="formationTitle"><strong>Titre de la formation</strong></label>
+        <input
+          type="text"
+          id="formationTitle"
+          required
+          placeholder="Ex. Introduction au droit des affaires"
+          style="display:block; width:100%; box-sizing:border-box; padding:12px; margin-top:8px; border:1px solid #ddd; border-radius:8px; font:inherit;"
+        >
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <label for="formationDescription"><strong>Description</strong></label>
+        <textarea
+          id="formationDescription"
+          rows="4"
+          placeholder="Présentez le contenu et les objectifs de la formation..."
+          style="display:block; width:100%; box-sizing:border-box; padding:12px; margin-top:8px; border:1px solid #ddd; border-radius:8px; font:inherit;"
+        ></textarea>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <label for="formationCategory"><strong>Catégorie</strong></label>
+        <input
+          type="text"
+          id="formationCategory"
+          placeholder="Ex. Droit commercial, droit numérique..."
+          style="display:block; width:100%; box-sizing:border-box; padding:12px; margin-top:8px; border:1px solid #ddd; border-radius:8px; font:inherit;"
+        >
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <label for="formationPrice"><strong>Prix</strong></label>
+        <input
+          type="number"
+          id="formationPrice"
+          min="0"
+          step="0.01"
+          value="0"
+          required
+          style="display:block; width:100%; box-sizing:border-box; padding:12px; margin-top:8px; border:1px solid #ddd; border-radius:8px; font:inherit;"
+        >
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <label for="formationStatus"><strong>Statut</strong></label>
+        <select
+          id="formationStatus"
+          style="display:block; width:100%; box-sizing:border-box; padding:12px; margin-top:8px; border:1px solid #ddd; border-radius:8px; font:inherit;"
+        >
+          <option value="draft">Brouillon</option>
+          <option value="published">Publié</option>
+        </select>
+      </div>
+
+      <p id="formationMessage" class="muted"></p>
+
+      <button
+        type="submit"
+        id="formationSubmit"
+        style="padding:12px 20px; background:#C6A15B; color:#10243A; border:0; border-radius:6px; cursor:pointer; font-weight:600;"
+      >
+        Enregistrer la formation
+      </button>
+
+      <button
+        type="button"
+        id="formationCancel"
+        class="hidden"
+        style="margin-left:8px; padding:12px 20px; background:#10243A; color:white; border:0; border-radius:6px; cursor:pointer;"
+      >
+        Annuler
+      </button>
+
+    </form>
+  </div>
+
+  <!-- LISTE DES FORMATIONS -->
+  <div style="margin-top:32px;">
+
+    <h3 style="color:#10243A;">Formations enregistrées</h3>
+
+    <div style="margin:16px 0;">
+      <input
+        type="search"
+        id="formationSearch"
+        placeholder="Rechercher une formation..."
+        style="width:100%; box-sizing:border-box; padding:14px; border:1px solid #ddd; border-radius:8px; font:inherit;"
+      >
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Formation</th>
+            <th>Catégorie</th>
+            <th>Prix</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="formationsTable"></tbody>
+      </table>
+    </div>
+
+    <p id="formationsEmpty" class="muted hidden">
+      Aucune formation enregistrée.
+    </p>
+
+  </div>
+
+</div>
+
 
           <div id="inscriptions" class="hidden">
             <h2 class="section-title">Gestion des inscriptions</h2>
