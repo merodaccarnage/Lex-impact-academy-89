@@ -395,6 +395,9 @@ async function loadStudents() {
   const searchInput = document.getElementById("studentSearch");
   const emptyMessage = document.getElementById("studentsEmpty");
   const details = document.getElementById("studentDetails");
+  const editName = document.getElementById("editStudentName");
+  const editRole = document.getElementById("editStudentRole");
+  const editMessage = document.getElementById("studentEditMessage");
 
   if (error) {
     console.error(error);
@@ -404,9 +407,15 @@ async function loadStudents() {
     return;
   }
 
+  let students = data || [];
+  let selectedStudentId = null;
+
   function displayStudentDetails(person) {
-    document.getElementById("detailName").textContent =
-      person.full_name || "—";
+    selectedStudentId = person.id;
+
+    editName.value = person.full_name || "";
+    editRole.value = person.role || "student";
+    editMessage.textContent = "";
 
     document.getElementById("detailEmail").textContent =
       person.email || "—";
@@ -414,14 +423,10 @@ async function loadStudents() {
     document.getElementById("detailId").textContent =
       person.id || "—";
 
-    document.getElementById("detailRole").textContent =
-      person.role || "—";
-
-    const date = person.created_at
-      ? new Date(person.created_at).toLocaleString("fr-FR")
-      : "Non disponible";
-
-    document.getElementById("detailCreatedAt").textContent = date;
+    document.getElementById("detailCreatedAt").textContent =
+      person.created_at
+        ? new Date(person.created_at).toLocaleString("fr-FR")
+        : "Non disponible";
 
     details.classList.remove("hidden");
     details.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -429,12 +434,69 @@ async function loadStudents() {
 
   window.closeStudentDetails = function () {
     details.classList.add("hidden");
+    selectedStudentId = null;
+  };
+
+  window.saveStudentChanges = async function () {
+    if (!selectedStudentId) {
+      editMessage.textContent = "Aucun étudiant sélectionné.";
+      return;
+    }
+
+    const newName = editName.value.trim();
+    const newRole = editRole.value;
+
+    if (!newName) {
+      editMessage.textContent = "Le nom complet est obligatoire.";
+      return;
+    }
+
+    if (!["student", "admin"].includes(newRole)) {
+      editMessage.textContent = "Rôle invalide.";
+      return;
+    }
+
+    editMessage.textContent = "Enregistrement en cours...";
+
+    const { data: updatedProfile, error: updateError } = await client
+      .from("profiles")
+      .update({
+        full_name: newName,
+        role: newRole
+      })
+      .eq("id", selectedStudentId)
+      .select("id")
+      .maybeSingle();
+
+    if (updateError) {
+      console.error(updateError);
+      editMessage.textContent =
+        "Erreur : impossible d'enregistrer les modifications.";
+      return;
+    }
+
+    if (!updatedProfile) {
+      editMessage.textContent =
+        "Aucune modification enregistrée. Vérifiez les autorisations.";
+      return;
+    }
+
+    students = students.map((person) =>
+      person.id === selectedStudentId
+        ? { ...person, full_name: newName, role: newRole }
+        : person
+    );
+
+    displayStudents();
+
+    editMessage.textContent =
+      "Les modifications ont été enregistrées avec succès.";
   };
 
   function displayStudents() {
     const searchTerm = searchInput.value.trim().toLowerCase();
 
-    const filteredData = data.filter((person) => {
+    const filteredData = students.filter((person) => {
       const name = (person.full_name || "").toLowerCase();
       const email = (person.email || "").toLowerCase();
 
