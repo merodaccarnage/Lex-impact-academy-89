@@ -661,6 +661,235 @@ async function loadStudents() {
   displayStudents();
 }
 
+let editingFormationId = null;
+
+async function loadFormations() {
+  const tbody = document.getElementById("formationsTable");
+  const emptyMessage = document.getElementById("formationsEmpty");
+  const searchInput = document.getElementById("formationSearch");
+
+  const { data, error } = await client
+    .from("formations")
+    .select("id,title,description,category,price,status,created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Erreur formations :", error);
+    tbody.innerHTML =
+      "<tr><td colspan='5'>Erreur : " + error.message + "</td></tr>";
+    return;
+  }
+
+  let formations = data || [];
+
+  function displayFormations() {
+    const search = searchInput.value.trim().toLowerCase();
+
+    const filtered = formations.filter((f) =>
+      (f.title || "").toLowerCase().includes(search) ||
+      (f.category || "").toLowerCase().includes(search)
+    );
+
+    tbody.replaceChildren();
+
+    filtered.forEach((formation) => {
+      const tr = document.createElement("tr");
+
+      const values = [
+        formation.title,
+        formation.category || "—",
+        Number(formation.price).toLocaleString("fr-FR"),
+        formation.status === "published" ? "Publié" : "Brouillon"
+      ];
+
+      values.forEach((value) => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        tr.appendChild(td);
+      });
+
+      const actions = document.createElement("td");
+
+      const editButton = document.createElement("button");
+      editButton.textContent = "Modifier";
+      editButton.type = "button";
+      editButton.onclick = () => editFormation(formation);
+
+      const statusButton = document.createElement("button");
+      statusButton.textContent =
+        formation.status === "published" ? "Dépublier" : "Publier";
+      statusButton.type = "button";
+      statusButton.style.marginLeft = "6px";
+      statusButton.onclick = () => toggleFormationStatus(formation);
+
+      const deleteButton = document.createElement("button");
+      deleteButton.textContent = "Supprimer";
+      deleteButton.type = "button";
+      deleteButton.style.marginLeft = "6px";
+      deleteButton.onclick = () => deleteFormation(formation);
+
+      actions.append(editButton, statusButton, deleteButton);
+      tr.appendChild(actions);
+      tbody.appendChild(tr);
+    });
+
+    emptyMessage.classList.toggle("hidden", filtered.length !== 0);
+  }
+
+  window.displayFormations = displayFormations;
+  displayFormations();
+}
+
+function editFormation(formation) {
+  editingFormationId = formation.id;
+
+  document.getElementById("formationTitle").value = formation.title || "";
+  document.getElementById("formationDescription").value =
+    formation.description || "";
+  document.getElementById("formationCategory").value =
+    formation.category || "";
+  document.getElementById("formationPrice").value = formation.price;
+  document.getElementById("formationStatus").value = formation.status;
+
+  document.getElementById("formationFormTitle").textContent =
+    "Modifier la formation";
+
+  document.getElementById("formationSubmit").textContent =
+    "Enregistrer les modifications";
+
+  document.getElementById("formationCancel").classList.remove("hidden");
+
+  document.getElementById("formationForm").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+function resetFormationForm() {
+  editingFormationId = null;
+
+  document.getElementById("formationForm").reset();
+  document.getElementById("formationPrice").value = "0";
+
+  document.getElementById("formationFormTitle").textContent =
+    "Ajouter une formation";
+
+  document.getElementById("formationSubmit").textContent =
+    "Enregistrer la formation";
+
+  document.getElementById("formationCancel").classList.add("hidden");
+  document.getElementById("formationMessage").textContent = "";
+}
+
+document.getElementById("formationForm").addEventListener(
+  "submit",
+  async (event) => {
+    event.preventDefault();
+
+    const title = document.getElementById("formationTitle").value.trim();
+    const description =
+      document.getElementById("formationDescription").value.trim();
+    const category =
+      document.getElementById("formationCategory").value.trim();
+    const price = Number(document.getElementById("formationPrice").value);
+    const status = document.getElementById("formationStatus").value;
+    const message = document.getElementById("formationMessage");
+    const submitButton = document.getElementById("formationSubmit");
+
+    if (!title || !Number.isFinite(price) || price < 0) {
+      message.textContent = "Vérifiez le titre et le prix.";
+      return;
+    }
+
+    message.textContent = "Enregistrement en cours...";
+    submitButton.disabled = true;
+
+    const values = { title, description, category, price, status };
+
+    const result = editingFormationId
+      ? await client.from("formations")
+          .update(values)
+          .eq("id", editingFormationId)
+          .select("id")
+          .maybeSingle()
+      : await client.from("formations")
+          .insert(values)
+          .select("id")
+          .single();
+
+    submitButton.disabled = false;
+
+    if (result.error) {
+      console.error("Erreur Supabase :", result.error);
+      message.textContent = "Erreur Supabase : " + result.error.message;
+      return;
+    }
+
+    if (!result.data) {
+      message.textContent =
+        "Aucune modification enregistrée. Vérifiez les autorisations.";
+      return;
+    }
+
+    message.textContent = "Formation enregistrée avec succès.";
+
+    resetFormationForm();
+    await loadFormations();
+    await loadStatistics();
+  }
+);
+
+document.getElementById("formationCancel").addEventListener(
+  "click",
+  resetFormationForm
+);
+
+document.getElementById("formationSearch").addEventListener(
+  "input",
+  () => {
+    if (window.displayFormations) window.displayFormations();
+  }
+);
+
+async function toggleFormationStatus(formation) {
+  const newStatus =
+    formation.status === "published" ? "draft" : "published";
+
+  const { error } = await client
+    .from("formations")
+    .update({ status: newStatus })
+    .eq("id", formation.id);
+
+  if (error) {
+    alert("Erreur Supabase : " + error.message);
+    return;
+  }
+
+  await loadFormations();
+  await loadStatistics();
+}
+
+async function deleteFormation(formation) {
+  if (!confirm("Voulez-vous vraiment supprimer cette formation ?")) {
+    return;
+  }
+
+  const { error } = await client
+    .from("formations")
+    .delete()
+    .eq("id", formation.id);
+
+  if (error) {
+    alert("Erreur Supabase : " + error.message);
+    return;
+  }
+
+  resetFormationForm();
+  await loadFormations();
+  await loadStatistics();
+  await loadFormations();
+}
+
     document.querySelectorAll("nav button").forEach((button) => {
       button.addEventListener("click", () => {
         document.querySelectorAll("nav button").forEach((b) =>
