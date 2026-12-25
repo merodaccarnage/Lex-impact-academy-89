@@ -465,30 +465,45 @@
     });
   }
 
-  function showSection(section) {
-    document.querySelectorAll(
-      "#app .panel > div"
-    ).forEach(function(element) {
-      element.classList.add("hidden");
-    });
+  
+function showSection(section) {
+  document.querySelectorAll(
+    "#app .panel > div"
+  ).forEach(function(element) {
+    element.classList.add("hidden");
+  });
 
-    document.getElementById(section).classList.remove("hidden");
-    async function loadPaymentMethods() {
+  document.getElementById(section).classList.remove("hidden");
+
+  document.querySelectorAll("nav button").forEach(function(button) {
+    button.classList.toggle(
+      "active",
+      button.dataset.section === section
+    );
+  });
+
+  if (section === "catalogue") loadFormations();
+  if (section === "myCourses") loadMyCourses();
+}
+
+async function loadPaymentMethods() {
   const { data, error } = await client
     .from("payment_methods")
     .select("id,name,phone_number,account_holder,logo_url")
     .eq("is_active", true)
     .order("id");
 
+  console.log("Moyens de paiement récupérés :", data);
+  console.log("Erreur de chargement :", error);
+
   if (error) {
     console.error("Erreur moyens de paiement :", error);
     return;
   }
 
-  console.log("Moyens de paiement récupérés :", data);
-console.log("Erreur de chargement :", error);
-paymentMethods = data || [];
+  paymentMethods = data || [];
 }
+
 async function loadPaymentSubmissions() {
   const { data, error } = await client
     .from("payment_submissions")
@@ -503,22 +518,13 @@ async function loadPaymentSubmissions() {
 
   paymentSubmissions = data || [];
 }
-    document.querySelectorAll("nav button").forEach(function(button) {
-      button.classList.toggle(
-        "active",
-        button.dataset.section === section
-      );
-    });
 
-    if (section === "catalogue") loadFormations();
-    if (section === "myCourses") loadMyCourses();
-  }
-
-  document.querySelectorAll("nav button").forEach(function(button) {
-    button.addEventListener("click", function() {
-      showSection(button.dataset.section);
-    });
+document.querySelectorAll("nav button").forEach(function(button) {
+  button.addEventListener("click", function() {
+    showSection(button.dataset.section);
   });
+});
+
 
   async function loadFormations() {
     const container = document.getElementById("formationList");
