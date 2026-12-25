@@ -867,6 +867,7 @@ async function toggleFormationStatus(formation) {
 
   await loadFormations();
   await loadStatistics();
+  await loadFormations();
 }
 
 async function deleteFormation(formation) {
@@ -887,7 +888,6 @@ async function deleteFormation(formation) {
   resetFormationForm();
   await loadFormations();
   await loadStatistics();
-  await loadFormations();
 }
 
     document.querySelectorAll("nav button").forEach((button) => {
