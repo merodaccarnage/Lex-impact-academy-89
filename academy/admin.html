@@ -413,10 +413,61 @@
 </div>
 
 
-          <div id="inscriptions" class="hidden">
-            <h2 class="section-title">Gestion des inscriptions</h2>
-            <p>Le module sera activé après vérification de la structure exacte de la table inscriptions.</p>
-          </div>
+          
+<div id="inscriptions" class="hidden">
+  <h2 class="section-title">Gestion des inscriptions</h2>
+
+  <p class="muted">
+    Consultez les demandes des étudiants et gérez les validations
+    d'accès aux formations.
+  </p>
+
+  <div class="stats-grid" style="margin:20px 0;">
+    <div class="stat-card">
+      <span class="stat-label">Total des demandes</span>
+      <strong class="stat-value" id="totalInscriptions">—</strong>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">En attente</span>
+      <strong class="stat-value" id="pendingInscriptions">—</strong>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Approuvées</span>
+      <strong class="stat-value" id="approvedInscriptions">—</strong>
+    </div>
+  </div>
+
+  <div style="margin:20px 0;">
+    <label for="inscriptionFilter">Filtrer les demandes</label>
+    <select id="inscriptionFilter">
+      <option value="all">Toutes les demandes</option>
+      <option value="pending">En attente</option>
+      <option value="approved">Approuvées</option>
+      <option value="rejected">Refusées</option>
+      <option value="completed">Terminées</option>
+    </select>
+  </div>
+
+  <p id="inscriptionsMessage" class="muted">
+    Chargement des inscriptions...
+  </p>
+
+  <div style="overflow-x:auto;">
+    <table class="data-table" style="width:100%;">
+      <thead>
+        <tr>
+          <th>Étudiant</th>
+          <th>Formation</th>
+          <th>Date</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="inscriptionsTable"></tbody>
+    </table>
+  </div>
+</div>
+
 
           <div id="school" class="hidden"><h2 class="section-title">École du droit</h2><p>Gestion pédagogique à développer.</p></div>
           <div id="laboratory" class="hidden"><h2 class="section-title">Laboratoire du raisonnement juridique</h2><p>Espace en préparation.</p></div>
@@ -489,6 +540,7 @@
         await loadStatistics();
         await loadStudents();
         await loadFormations();
+        await loadInscriptions();
 
       } catch (error) {
         console.error(error);
@@ -740,7 +792,137 @@ async function loadFormations() {
   window.displayFormations = displayFormations;
   displayFormations();
 }
+let allInscriptions = [];
 
+async function loadInscriptions() {
+  const tbody = document.getElementById("inscriptionsTable");
+  const message = document.getElementById("inscriptionsMessage");
+
+  message.textContent = "Chargement des inscriptions...";
+  tbody.replaceChildren();
+
+  const { data, error } = await client
+    .from("inscriptions")
+    .select(`
+      id,
+      student_id,
+      formation_id,
+      status,
+      created_at,
+      profiles(full_name, email),
+      formations(title)
+    `)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Erreur inscriptions :", error);
+    message.textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  allInscriptions = data || [];
+
+  renderInscriptions();
+}
+
+function renderInscriptions() {
+  const tbody = document.getElementById("inscriptionsTable");
+  const message = document.getElementById("inscriptionsMessage");
+  const filter = document.getElementById("inscriptionFilter").value;
+
+  const filtered = allInscriptions.filter((item) =>
+    filter === "all" || item.status === filter
+  );
+
+  document.getElementById("totalInscriptions").textContent =
+    allInscriptions.length;
+
+  document.getElementById("pendingInscriptions").textContent =
+    allInscriptions.filter((item) => item.status === "pending").length;
+
+  document.getElementById("approvedInscriptions").textContent =
+    allInscriptions.filter((item) => item.status === "approved").length;
+
+  tbody.replaceChildren();
+
+  filtered.forEach((item) => {
+    const tr = document.createElement("tr");
+
+    const student = item.profiles || {};
+    const formation = item.formations || {};
+
+    const values = [
+      (student.full_name || "Nom indisponible") +
+        " — " + (student.email || ""),
+      formation.title || "Formation indisponible",
+      new Date(item.created_at).toLocaleDateString("fr-FR"),
+      item.status
+    ];
+
+    values.forEach((value) => {
+      const td = document.createElement("td");
+      td.textContent = value;
+      tr.appendChild(td);
+    });
+
+    const actions = document.createElement("td");
+
+    if (item.status === "pending") {
+      const approveButton = document.createElement("button");
+      approveButton.type = "button";
+      approveButton.textContent = "Approuver";
+      approveButton.onclick = () =>
+        updateInscriptionStatus(item.id, "approved");
+
+      const rejectButton = document.createElement("button");
+      rejectButton.type = "button";
+      rejectButton.textContent = "Refuser";
+      rejectButton.style.marginLeft = "6px";
+      rejectButton.onclick = () =>
+        updateInscriptionStatus(item.id, "rejected");
+
+      actions.append(approveButton, rejectButton);
+    } else {
+      actions.textContent = "Aucune action";
+    }
+
+    tr.appendChild(actions);
+    tbody.appendChild(tr);
+  });
+
+  message.textContent = filtered.length
+    ? filtered.length + " demande(s) affichée(s)."
+    : "Aucune inscription trouvée.";
+}
+
+async function updateInscriptionStatus(id, status) {
+  const confirmation = confirm(
+    status === "approved"
+      ? "Confirmez-vous l'approbation de cette inscription ? Vérifiez le paiement au préalable."
+      : "Confirmez-vous le refus de cette inscription ?"
+  );
+
+  if (!confirmation) return;
+
+  const { error } = await client
+    .from("inscriptions")
+    .update({ status: status })
+    .eq("id", id);
+
+  if (error) {
+    alert("Erreur : " + error.message);
+    console.error(error);
+    return;
+  }
+
+  alert("Le statut de l'inscription a été mis à jour.");
+
+  await loadInscriptions();
+}
+
+document
+  .getElementById("inscriptionFilter")
+  .addEventListener("change", renderInscriptions);
 function editFormation(formation) {
   editingFormationId = formation.id;
 
