@@ -993,6 +993,26 @@ async function loadFormations() {
       "Formation : " + (module.formations?.title || "Non renseignée");
 
     article.append(title, formation);
+
+const editButton = document.createElement("button");
+editButton.textContent = "Modifier";
+editButton.type = "button";
+editButton.style.marginTop = "10px";
+
+editButton.addEventListener("click", () => {
+  document.getElementById("moduleId").value = module.id;
+  document.getElementById("moduleFormation").value = module.formation_id;
+  document.getElementById("moduleTitle").value = module.title;
+  document.getElementById("moduleContent").value = module.content || "";
+  document.getElementById("modulePosition").value = module.position;
+  document.getElementById("moduleSubmitButton").textContent =
+    "Mettre à jour le module";
+
+  document.getElementById("moduleFormMessage").textContent =
+    "Modification du module en cours.";
+});
+
+article.appendChild(editButton);
     list.appendChild(article);
   });
 }
@@ -1036,10 +1056,7 @@ async function loadFormations() {
       return;
     }
 
-    document.getElementById("moduleForm").reset();document.getElementById("moduleFilter").addEventListener(
-  "change",
-  loadModules
-);
+    document.getElementById("moduleForm").reset();
     document.getElementById("moduleId").value = "";
     document.getElementById("modulePosition").value = "1";
 
@@ -1047,6 +1064,10 @@ async function loadFormations() {
 
     await loadModules();
   }
+);
+    document.getElementById("moduleFilter").addEventListener(
+  "change",
+  loadModules
 );
 let allInscriptions = [];
 
