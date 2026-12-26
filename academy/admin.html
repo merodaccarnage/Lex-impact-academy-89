@@ -944,6 +944,56 @@ async function loadFormations() {
     filter.add(new Option(formation.title, formation.id));
   });
 }
+    async function loadModules() {
+  const list = document.getElementById("modulesList");
+  const filter = document.getElementById("moduleFilter");
+
+  list.textContent = "Chargement des modules...";
+
+  const { data, error } = await client
+    .from("modules")
+    .select("id,formation_id,title,content,position,formations(title)")
+    .order("position", { ascending: true });
+
+  if (error) {
+    console.error("Erreur de chargement des modules :", error);
+    list.textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  const selectedFormation = filter.value;
+
+  const filtered = (data || []).filter((module) =>
+    !selectedFormation ||
+    String(module.formation_id) === selectedFormation
+  );
+
+  list.replaceChildren();
+
+  if (filtered.length === 0) {
+    list.textContent = "Aucun module enregistré pour le moment.";
+    return;
+  }
+
+  filtered.forEach((module) => {
+    const article = document.createElement("div");
+    article.style.padding = "16px";
+    article.style.marginBottom = "12px";
+    article.style.border = "1px solid #E5E1D8";
+    article.style.borderRadius = "8px";
+
+    const title = document.createElement("h4");
+    title.textContent = module.position + ". " + module.title;
+
+    const formation = document.createElement("p");
+    formation.className = "muted";
+    formation.textContent =
+      "Formation : " + (module.formations?.title || "Non renseignée");
+
+    article.append(title, formation);
+    list.appendChild(article);
+  });
+}
 let allInscriptions = [];
 
 async function loadInscriptions() {
