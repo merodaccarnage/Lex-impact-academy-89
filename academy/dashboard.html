@@ -420,6 +420,23 @@
       </section>
     </div>
   </div>
+  <section id="studentNotifications" class="hidden"
+         style="margin:25px 0; padding:20px;
+         background:#F5F3ED; border:1px solid #ddd;
+         border-radius:12px;">
+
+  <h2 style="color:#10243A;">
+    Mes notifications
+  </h2>
+
+  <p id="notificationCount">
+    Chargement des notifications...
+  </p>
+
+  <div id="notificationsList">
+  </div>
+
+</section>
 </main>
 
 <footer>
@@ -953,6 +970,7 @@ if (
     await loadFormations();
     await loadPaymentMethods();
     await loadPaymentSubmissions();
+    await loadStudentNotifications();
     await loadMyCourses();
   }
 
@@ -971,6 +989,88 @@ if (
       "error"
     );
   });
+  async function loadStudentNotifications() {
+  const section = document.getElementById("studentNotifications");
+  const list = document.getElementById("notificationsList");
+  const count = document.getElementById("notificationCount");
+
+  section.classList.remove("hidden");
+  count.textContent = "Chargement des notifications...";
+  list.replaceChildren();
+
+  const { data, error } = await client
+    .from("student_notifications")
+    .select("id, title, message, type, is_read, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Erreur notifications :", error);
+    count.textContent = "Impossible de charger les notifications.";
+    return;
+  }
+
+  const notifications = data || [];
+  const unread = notifications.filter(item => !item.is_read).length;
+
+  count.textContent =
+    notifications.length + " notification(s), dont " +
+    unread + " non lue(s).";
+
+  if (notifications.length === 0) {
+    list.textContent = "Vous n'avez aucune notification pour le moment.";
+    return;
+  }
+
+  notifications.forEach(item => {
+    const card = document.createElement("div");
+
+    card.style.padding = "15px";
+    card.style.marginTop = "12px";
+    card.style.background = "#FFFFFF";
+    card.style.border = "1px solid #ddd";
+    card.style.borderRadius = "8px";
+
+    const title = document.createElement("h3");
+    title.textContent = item.title;
+
+    const message = document.createElement("p");
+    message.textContent = item.message;
+
+    const date = document.createElement("small");
+    date.textContent = new Date(item.created_at).toLocaleString("fr-FR");
+
+    card.append(title, message, date);
+
+    if (!item.is_read) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "Marquer comme lue";
+
+      button.addEventListener("click", async () => {
+        const { error: updateError } = await client
+          .from("student_notifications")
+          .update({ is_read: true })
+          .eq("id", item.id);
+
+        if (updateError) {
+          alert("Impossible de marquer cette notification comme lue.");
+          console.error(updateError);
+          return;
+        }
+
+        await loadStudentNotifications();
+      });
+
+      card.appendChild(button);
+    } else {
+      const status = document.createElement("small");
+      status.textContent = "Déjà lue";
+      card.appendChild(status);
+    }
+
+    list.appendChild(card);
+  });
+}
 </script>
 
 </body>
