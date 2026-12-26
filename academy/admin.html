@@ -917,6 +917,33 @@ async function loadFormations() {
   window.displayFormations = displayFormations;
   displayFormations();
 }
+    async function loadModuleFormations() {
+  const select = document.getElementById("moduleFormation");
+  const filter = document.getElementById("moduleFilter");
+
+  const { data, error } = await client
+    .from("formations")
+    .select("id,title")
+    .order("title", { ascending: true });
+
+  if (error) {
+    console.error("Erreur de chargement des formations :", error);
+    document.getElementById("moduleFormMessage").textContent =
+      "Impossible de charger les formations : " + error.message;
+    return;
+  }
+
+  select.replaceChildren();
+  filter.replaceChildren();
+
+  select.add(new Option("Choisir une formation", ""));
+  filter.add(new Option("Toutes les formations", ""));
+
+  (data || []).forEach((formation) => {
+    select.add(new Option(formation.title, formation.id));
+    filter.add(new Option(formation.title, formation.id));
+  });
+}
 let allInscriptions = [];
 
 async function loadInscriptions() {
