@@ -414,7 +414,90 @@
 </div>
 
 
-          
+  
+<div id="modules" class="hidden">
+
+  <h2 class="section-title">Gestion des modules</h2>
+
+  <p class="muted">
+    Créez et organisez les modules pédagogiques de chaque formation.
+  </p>
+
+  <div style="margin-top:24px; padding:24px; background:#FFFFFF; border:1px solid #E5E1D8; border-radius:12px;">
+
+    <h3 id="moduleFormTitle" style="color:#10243A; margin-top:0;">
+      Ajouter un module
+    </h3>
+
+    <form id="moduleForm">
+
+      <input type="hidden" id="moduleId">
+
+      <div style="margin-bottom:16px;">
+        <label for="moduleFormation"><strong>Formation</strong></label>
+        <select id="moduleFormation" required
+          style="display:block; width:100%; padding:12px; margin-top:8px; border:1px solid #ddd; border-radius:8px; font:inherit;">
+          <option value="">Choisir une formation</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <label for="moduleTitle"><strong>Titre du module</strong></label>
+        <input type="text" id="moduleTitle" required
+          placeholder="Ex. Introduction générale"
+          style="display:block; width:100%; box-sizing:border-box; padding:12px; margin-top:8px; border:1px solid #ddd; border-radius:8px; font:inherit;">
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <label for="moduleContent"><strong>Contenu pédagogique</strong></label>
+        <textarea id="moduleContent" rows="8"
+          placeholder="Rédigez ici le contenu du module..."
+          style="display:block; width:100%; box-sizing:border-box; padding:12px; margin-top:8px; border:1px solid #ddd; border-radius:8px; font:inherit;"></textarea>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <label for="modulePosition"><strong>Ordre du module</strong></label>
+        <input type="number" id="modulePosition" min="1" value="1" required
+          style="display:block; width:100%; box-sizing:border-box; padding:12px; margin-top:8px; border:1px solid #ddd; border-radius:8px; font:inherit;">
+      </div>
+
+      <button type="submit" id="moduleSubmitButton">
+        Enregistrer le module
+      </button>
+
+      <button type="button" id="moduleCancelButton"
+        style="margin-left:8px; display:none;">
+        Annuler
+      </button>
+
+    </form>
+
+    <p id="moduleFormMessage" class="muted" aria-live="polite"></p>
+
+  </div>
+
+  <div style="margin-top:28px; padding:24px; background:#FFFFFF; border:1px solid #E5E1D8; border-radius:12px;">
+
+    <h3 style="color:#10243A; margin-top:0;">
+      Modules enregistrés
+    </h3>
+
+    <div style="margin-bottom:16px;">
+      <label for="moduleFilter"><strong>Filtrer par formation</strong></label>
+      <select id="moduleFilter"
+        style="display:block; width:100%; padding:12px; margin-top:8px; border:1px solid #ddd; border-radius:8px; font:inherit;">
+        <option value="">Toutes les formations</option>
+      </select>
+    </div>
+
+    <div id="modulesList">
+      <p class="muted">Chargement des modules...</p>
+    </div>
+
+  </div>
+
+</div>
+        
 <div id="inscriptions" class="hidden">
   <h2 class="section-title">Gestion des inscriptions</h2>
 
