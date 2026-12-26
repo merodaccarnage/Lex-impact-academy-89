@@ -1035,6 +1035,10 @@ async function loadFormations() {
     }
 
     document.getElementById("moduleForm").reset();
+    document.getElementById("moduleFilter").addEventListener(
+  "change",
+  loadModules
+);
     document.getElementById("moduleId").value = "";
     document.getElementById("modulePosition").value = "1";
 
