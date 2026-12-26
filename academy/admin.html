@@ -994,6 +994,55 @@ async function loadFormations() {
     list.appendChild(article);
   });
 }
+    document.getElementById("moduleForm").addEventListener(
+  "submit",
+  async (event) => {
+    event.preventDefault();
+
+    const id = document.getElementById("moduleId").value;
+    const formationId = document.getElementById("moduleFormation").value;
+    const title = document.getElementById("moduleTitle").value.trim();
+    const content = document.getElementById("moduleContent").value.trim();
+    const position = Number(document.getElementById("modulePosition").value);
+    const message = document.getElementById("moduleFormMessage");
+    const button = document.getElementById("moduleSubmitButton");
+
+    if (!formationId || !title || !Number.isInteger(position) || position < 1) {
+      message.textContent = "Veuillez vérifier les informations du module.";
+      return;
+    }
+
+    message.textContent = "Enregistrement en cours...";
+    button.disabled = true;
+
+    const values = {
+      formation_id: Number(formationId),
+      title,
+      content,
+      position
+    };
+
+    const result = id
+      ? await client.from("modules").update(values).eq("id", id)
+      : await client.from("modules").insert(values);
+
+    button.disabled = false;
+
+    if (result.error) {
+      console.error("Erreur module :", result.error);
+      message.textContent = "Erreur : " + result.error.message;
+      return;
+    }
+
+    document.getElementById("moduleForm").reset();
+    document.getElementById("moduleId").value = "";
+    document.getElementById("modulePosition").value = "1";
+
+    message.textContent = "Module enregistré avec succès.";
+
+    await loadModules();
+  }
+);
 let allInscriptions = [];
 
 async function loadInscriptions() {
